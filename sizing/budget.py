@@ -30,7 +30,7 @@ BATT_RANGE = (60, BATT_END - 31)  # pack centre: from reaching into the nose to 
 BATT_DEFAULT = 112                # pack centred in its bay
 
 # tail plug-ins (both sit on the same socket on top of the tail section)
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 335.0, 115.0, 90.0, 260.0, 35.0
+VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 335.0, 115.0, 90.0, 220.0, 35.0
 FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 335.0, 115.0, 75.0, 130.0
 TAIL_CLA, ETA_T = 3.0, 0.9
 
@@ -56,14 +56,15 @@ class Config:
     airfoil: str
 
 
+# Nando 2026-12-16 21:09: straight wing, smaller (sweep dropped). 600 mm is about the smallest that still
+# hand-launches and glides well: below ~5.5 dm² stall passes ~8.5 m/s (see the size sweep in BUDGET.md §2).
 CONFIGS = [
-    Config("A: straight wing + V-tail", 0, 760, 130, 95, 1.0, 5.5, 0.75, "vtail", 0.08,
+    Config("A: straight wing + V-tail", 0, 600, 120, 90, 1.0, 5.5, 0.75, "vtail", 0.08,
            "3 mm Depron, ~5% camber"),
-    Config("B: swept wing + V-tail", 28, 800, 160, 90, 0.85, 5.2, 0.72, "vtail", 0.08,
-           "3 mm Depron, ~2% camber, 2° washout"),
-    Config("C: swept wing, V-tail off (fin only)", 28, 800, 160, 90, 0.8, 5.2, 0.70, "fin", 0.06,
-           "3 mm Depron, flat plate, washout per Panknin"),
+    Config("B: straight wing, V-tail off (fin only)", 0, 600, 120, 90, 0.8, 5.2, 0.72, "fin", 0.05,
+           "3 mm Depron, reflexed plate (Cm0 ≥ +0.02)"),
 ]
+SIZE_SWEEP = [(760, 130, 95), (700, 125, 95), (650, 120, 90), (600, 120, 90), (550, 110, 80), (500, 100, 75)]
 
 
 # ---------------------------------------------------------------- geometry helpers
@@ -285,27 +286,36 @@ def main():
         p = D * v / (ETA_PROP_CRUISE * ETA_DRIVE) * MANEUVER
         return f"~{PACK_WH*USABLE/p*60:.0f} min ({p:.0f} W avg)"
     row("Flight time, 3S 450 (guess-heavy)", ftime)
-    cl_c = 0.45
-    row("Washout needed (tailless trim)", lambda c, g, r: "small, tail trims" if c.tail == "vtail"
-        else f"~{panknin_washout(c, cl_c, c.sm):.1f}° at CL {cl_c}")
+    row("Pitch trim with the motor off", lambda c, g, r: "V-tail trim tabs" if c.tail == "vtail"
+        else "reflex in the panels only (tailless plank)")
     w_("")
 
-    w_("## 2. What the numbers say\n")
-    w_("- **Wing position.** Each setup needs the saddle at a different place, which is what the sliding saddle is for. "
-       "Mark the positions on the body, and balance the plane on the spar line before the first flight of every setup.")
-    w_("- **Pitch from the wing halves stays small in every setup.** Turning a whole half moves its lift at the half's own "
-       "aerodynamic centre, and stability forces that point to sit within a few mm of the CG, swept or not. "
-       "So sweep does *not* give elevon-like pitch here: on an FPV flying wing the pitch comes from trailing-edge elevons "
-       "far behind the CG, not from turning the whole wing (this corrects what I said earlier). A tail lets the wing sit "
-       "ahead of the CG, so with the V-tail on, raising both halves pitches the nose up; with it off the effect is small "
-       "and the wrong way (more lift behind the CG: nose down).")
-    w_("- **Under power** the prop cyclic gives pitch and yaw in every setup (strong at launch thrust, weaker in cruise).")
-    w_("- **V-tail off (C)** is a tailless swept wing: stable only with the washout built into the panels and the CG "
-       "forward, and its motor-off glide has no pitch control, only trim. It flies, but it is the least forgiving setup: "
-       "fly A or B first, then C.")
-    w_("- Roll in every setup: the halves turned opposite ways, many times the motor torque. The body does not spin.\n")
-
-    w_("## 3. Failsafe energy\n")
+    w_("## 2. How small can the wing be?\n")
+    w_("Same straight wing shape scaled down, V-tail on, CG at 8% margin, 3505 motor:\n")
+    w_("| Span | Area | Mass | Wing loading | Stall | Glide L/D | Touchdown energy |")
+    w_("|---|---:|---:|---:|---:|---:|---:|")
+    for span, rc, tc in SIZE_SWEEP:
+        cs = Config("s", 0, span, rc, tc, 1.0, 5.5, 0.75, "vtail", 0.08, "")
+        rs, gs = solve(cs), wing_geom(cs)
+        vs = math.sqrt(2 * rs["m"] / 1000 * G / (RHO * gs["S"] * cs.clmax))
+        _, _, ld, _ = level(cs, rs["m"], 1.35 * vs)
+        mark = " ← chosen" if span == CONFIGS[0].span else ""
+        w_(f"| {span} mm{mark} | {gs['S']*100:.1f} dm² | {rs['m']:.0f} g | {rs['m']/(gs['S']*100):.0f} g/dm² | {vs:.1f} m/s | {ld:.1f} | "
+           f"{0.5*rs['m']/1000*(1.35*vs)**2:.0f} J |")
+    w_("\nThe wing barely changes the mass (the body, motor and battery dominate), so a smaller wing mostly raises the stall "
+       "speed and lowers the glide. 600 mm keeps stall under 8 m/s, which a firm throw with the motor running still clears. "
+       "Below ~5.5 dm² (stall above ~8.5 m/s) hand launches get unreliable and the failsafe glide lands harder; "
+       "that is the floor for this design.\n")
+    w_("## 3. What the numbers say\n")
+    w_("- **Wing position.** Each setup needs the saddle at a different place; mark them on the body and balance on the "
+       "spar line before the first flight of each setup.")
+    w_("- **Pitch.** Turning both halves together moves their lift at the wing's own aerodynamic centre, which stability "
+       "keeps within a few mm of the CG. With the V-tail on the wing can sit a little ahead of the CG, so it adds some "
+       "nose-up; with it off the effect is small and the wrong way. Main pitch under power: prop cyclic.")
+    w_("- **V-tail off (B)** is a straight tailless plank: it needs reflexed panels, a forward CG (5% margin) and has no "
+       "pitch control at all with the motor off, only trim. Fly A first.")
+    w_("- Roll: the halves turned opposite ways, many times the motor torque. The body does not spin.\n")
+    w_("## 4. Failsafe energy\n")
     w_("| Case | Touchdown | Energy |")
     w_("|---|---:|---:|")
     for c in CONFIGS:
@@ -314,7 +324,7 @@ def main():
         w_(f"| {c.name}: glide-down | {v:.0f} m/s | {0.5*r['m']/1000*v**2:.0f} J |")
     w_("| Old dart: motor cut at 120 m | ~43 m/s | ~200 J |\n")
 
-    w_("## 4. Mass and CG per setup\n")
+    w_("## 5. Mass and CG per setup\n")
     for c in CONFIGS:
         r = res[c.name]
         w_(f"### {c.name}\n")

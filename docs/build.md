@@ -11,7 +11,7 @@ real motor and re-run `python cad/airframe.py` (CadQuery). `python cad/drawing.p
 | electronics_bay | LW-PLA | test-fit the board in the rails first |
 | tail_extension | LW-PLA | |
 | tail | LW-PLA | two M2 bosses on top for the plug-in tail; glue the 1.5 mm CF motor plate on the face |
-| wing_saddle (swept) / wing_saddle_straight | LW-PLA | press 4 brass bushings (5 x 4.1 mm) into the spar bosses; clamp M3 underneath |
+| wing_saddle | LW-PLA | press 4 brass bushings (5 x 4.1 mm) into the spar bosses; clamp M3 underneath |
 | wing_root_horn x2 | PLA | clamp on the spar next to the bushing, M2 pinch screw |
 | vtail_mount / fin_mount | LW-PLA | plug-in tail, two M2 screws into the tail bosses |
 | guard | PLA | bench only (remove the tail plug-in to fit it) |
@@ -19,9 +19,9 @@ real motor and re-run `python cad/airframe.py` (CadQuery). `python cad/drawing.p
 Countersink the M2 coupler screws so the saddle slides over the joints.
 
 ## Foam (3 mm Depron)
-Templates in `cad/templates/`: `wing_panel_swept_x2.dxf` or `wing_panel_straight_x2.dxf`, `vtail_panel_x2.dxf`, `fin_x1.dxf`.
-- Straight wing: ~5% camber. Swept wing with V-tail: ~2% camber, 2° washout. Swept wing with V-tail off: flat plate
-  with ~5° washout (Panknin, BUDGET.md) built into each panel on a twisted building board.
+Templates in `cad/templates/`: `wing_panel_x2.dxf`, `vtail_panel_x2.dxf`, `fin_x1.dxf`.
+- With the V-tail: ~5% camber. V-tail off (tailless plank): a second pair of panels with a reflexed trailing edge
+  (last 20% bent up ~5°) instead of camber.
 - Tape the leading edges. Glue each panel to its spar along the 25% chord line.
 - V-tail panels and fin: bendable trim tab on the trailing edge.
 

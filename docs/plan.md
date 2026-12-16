@@ -7,7 +7,7 @@ Scope: hobby camera plane only. No payload release, no target homing, no impact 
 3. **CAD**: `cad/airframe.py` (printed body parts → `cad/stl/`), foam templates in `cad/templates/`, layout drawing `cad/plane_v2.png` (all three setups).
 4. **Bench**: `docs/bench_test.md`. Weigh everything, CG, servo throws, thrust stand, prop cyclic, failsafe with prop off.
 5. **SITL**: ArduPlane SITL for the launch and the whole failsafe chain (`docs/failsafe.md`).
-6. **Unpowered hand glides** over long grass, per setup in the order A or B first, then C (V-tail off): CG and trim check, then the glide-down failsafe with the motor off.
+6. **Unpowered hand glides** over long grass, per setup setup A (V-tail) first, then B (V-tail off): CG and trim check, then the glide-down failsafe with the motor off.
 7. **Powered flights**: line of sight first, onboard recording; then digital FPV with an observer.
 
 ## Safety, all phases

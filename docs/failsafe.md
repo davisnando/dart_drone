@@ -2,7 +2,7 @@
 
 Replaces the dart's "link loss = motor cut". The plane has real wings and a fixed V-tail, so with the motor
 stopped it is a passively stable glider (~8:1, ~1.1 m/s sink at 9 m/s, see `sizing/BUDGET.md`).
-Touchdown in the failsafe glide is ~9 m/s, ~10 J, against ~200 J for the dart falling from 120 m.
+Touchdown in the failsafe glide is ~10-12 m/s, ~14-16 J, against ~200 J for the dart falling from 120 m.
 
 ## State machine (link loss)
 
@@ -25,9 +25,9 @@ Touchdown in the failsafe glide is ~9 m/s, ~10 J, against ~200 J for the dart fa
 - The motor never restarts during glide-down unless the pilot regains the link and commands it.
 
 ## Setups
-The same state machine applies to all three setups (`sizing/BUDGET.md`). With the V-tail off (setup C) the glide relies
-on the swept wing's washout and a forward CG for pitch stability and has the least margin: prove C's motor-off glide in
-hand glides before enabling glide-down on it.
+The same state machine applies to both setups (`sizing/BUDGET.md`). With the V-tail off (setup B) the glide relies on
+reflexed wing panels and a forward CG for pitch stability and has the least margin: prove B's motor-off glide in hand
+glides before enabling glide-down on it.
 
 ## Pitch in the glide (no elevator)
 With no elevator, the motor-off glide has no strong pitch control: the plane glides at the pitch trim set on the ground

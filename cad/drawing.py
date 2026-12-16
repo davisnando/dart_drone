@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "sizing"))
 import budget as b  # noqa: E402
 
 R = b.R
-fig, axes = plt.subplots(1, len(b.CONFIGS), figsize=(15, 5.6), sharey=True)
+fig, axes = plt.subplots(1, len(b.CONFIGS), figsize=(11, 5.6), sharey=True)
 for ax, c in zip(axes, b.CONFIGS):
     r = b.solve(c)
     g = b.wing_geom(c)

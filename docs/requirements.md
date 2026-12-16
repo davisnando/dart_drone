@@ -16,15 +16,16 @@ v2 is a conventional small camera plane.
   Roll from the halves turned opposite ways; lift (and a little pitch) from both together.
 - **Wing x position adjustable** (Nando 2026-12-16): the wing sits on a saddle that clamps around the body and slides
   (centre x = 165-295 mm). `sizing/BUDGET.md` gives the clamp position for each setup.
-- **Tail plugs in, V-tail on or off** (Nando 2026-12-16): the V-tail (2 x 260 mm, 5.3 dm²) or a small fin only, on the
+- **Tail plugs in, V-tail on or off** (Nando 2026-12-16): the V-tail (2 x 220 mm, 4.5 dm²) or a small fin only, on the
   same two-screw socket. Some vertical fin is always fitted: without it nothing holds yaw with the motor off.
-- **Swept wing version** (Nando 2026-12-16): 800 mm span, 28° LE sweep, 10 dm². Straight 760 mm wing kept as setup A.
+- **Straight, smaller wing** (Nando 2026-12-16 21:09, sweep dropped): 600 mm span, 120/90 mm chord, 6.3 dm², stall ~7.8 m/s.
+  Floor for this design: ~5.5 dm² (stall above ~8.5 m/s makes hand launch unreliable). See `sizing/BUDGET.md` §2.
 - No elevator (Nando 2026-12-16): pitch from prop cyclic under power and a little from the wing halves; motor-off the
-  plane flies on its trim. Note: sweep does not add pitch authority to all-moving halves (see BUDGET.md §2).
+  plane flies on its trim. Sweep was tried and dropped: it does not add pitch authority to all-moving halves.
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Keep the 3505 (Nando 2026-12-16). Estimated 242-248 g depending on setup. The 250 g limit stays hard: if weighed
+- Keep the 3505 (Nando 2026-12-16). Estimated 236-242 g depending on setup. The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

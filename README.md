@@ -1,6 +1,6 @@
 # dart_drone → hand-launched camera plane (v2)
 
-A small hand-launched camera plane (hobby/DIY): the dart's 46 mm body with two independent all-moving wing halves on a sliding saddle (straight or swept wing), a plug-in tail (V-tail or fin only),
+A small hand-launched camera plane (hobby/DIY): the dart's 46 mm body with two independent all-moving wing halves on a sliding saddle (straight 600 mm wing), a plug-in tail (V-tail or fin only),
 and a swashplateless pusher prop (FOC torque modulation tilts the thrust). Under 250 g. Link loss → circle, RTL, then a
 motor-off glide-down. Camera platform only.
 
@@ -8,5 +8,5 @@ The earlier wingless tube-launched dart (v1) is stopped; see `docs/requirements.
 
 - `docs/requirements.md` - requirements v2
 - `sizing/budget.py` → `sizing/BUDGET.md` - wing/tail sizing, stability, glide, power, mass and CG
-- `cad/airframe.py` → `cad/stl/`, `cad/templates/` (foam DXF), `cad/drawing.py` → `cad/plane_v2.png`
+- `cad/airframe.py` → `cad/stl/`, `cad/templates/` (foam DXF), `cad/drawing.py` → `cad/plane_v2.png`, `cad/render.py A|B` → `cad/render_*.png` + `cad/assembly_*.step`
 - `docs/failsafe.md`, `docs/firmware.md`, `docs/build.md`, `docs/bom.md`, `docs/bench_test.md`, `docs/plan.md`

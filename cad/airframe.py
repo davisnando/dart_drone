@@ -41,17 +41,16 @@ SPAR_D = 4.0
 BUSH_OD, BUSH_L = 8.0, 30.0
 DECK_H = 12.0        # deck height above the body top; spar axis at mid deck
 DECK_L, DECK_W = 30.0, 27.0
-SWEEP_C4 = {"straight": 2.0, "swept": 25.8}   # quarter-chord sweep, deg (from sizing/budget.py)
+SWEEP_C4 = {"straight": 1.0}   # quarter-chord sweep, deg (from sizing/budget.py)
 WINGS = {  # span, root chord, tip chord, LE sweep (deg) - match sizing/budget.py CONFIGS
-    "straight": (760.0, 130.0, 95.0, 0.0),
-    "swept": (800.0, 160.0, 90.0, 28.0),
+    "straight": (600.0, 120.0, 90.0, 0.0),
 }
 PIVOT_FRAC = 0.25
 
 # plug-in tail: a curved base that screws onto the top of the tail section, carrying either
 # the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
 PLUG_X0, PLUG_L = 335.0, 112.0
-VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 115.0, 90.0, 260.0, 35.0
+VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 115.0, 90.0, 220.0, 35.0
 FIN_ROOT_C, FIN_TIP_C, FIN_H = 115.0, 75.0, 130.0
 FOAM_SLOT = 3.4
 PLUG_SCREW_X = (PLUG_X0 + 15, PLUG_X0 + PLUG_L - 25)
@@ -342,14 +341,13 @@ PARTS = {
     "electronics_bay": (electronics_bay, LWPLA, 1),
     "tail_extension": (tail_extension, LWPLA, 1),
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
-    "wing_saddle": (lambda: wing_saddle("swept"), LWPLA, 1),   # brass bushings pressed in
-    "wing_saddle_straight": (lambda: wing_saddle("straight"), LWPLA, 1),
+    "wing_saddle": (lambda: wing_saddle("straight"), LWPLA, 1),   # brass bushings pressed in
     "wing_root_horn": (wing_root_horn, PLA, 2),   # CG reported in the part's own frame
     "vtail_mount": (vtail_mount, LWPLA, 1),
     "fin_mount": (fin_mount, LWPLA, 1),
     "guard": (guard, PLA, 1),                     # bench only, not flown
 }
-NOT_FLOWN_TOGETHER = {"guard", "wing_saddle_straight", "fin_mount"}
+NOT_FLOWN_TOGETHER = {"guard", "fin_mount"}
 
 
 def main():
@@ -369,15 +367,15 @@ def main():
         mat = "PLA" if rho == PLA else "LW-PLA"
         lines.append(f"| {name} | {qty} | {mat} | {v:.1f} | {m:.1f} | {cx:.0f} |")
         cq.exporters.export(shape, str(OUT / f"{name}.stl"), tolerance=0.05, angularTolerance=0.1)
-    lines.append(f"| **Total printed (swept wing + V-tail)** | | | | **{total:.1f}** | |\n")
+    lines.append(f"| **Total printed (with V-tail)** | | | | **{total:.1f}** | |\n")
     tdir = OUT.parent / "templates"
     tdir.mkdir(exist_ok=True)
     for kind in WINGS:
-        cq.exporters.export(wing_panel_outline(kind), str(tdir / f"wing_panel_{kind}_x2.dxf"))
+        cq.exporters.export(wing_panel_outline(kind), str(tdir / "wing_panel_x2.dxf"))
     cq.exporters.export(vtail_outline(), str(tdir / "vtail_panel_x2.dxf"))
     cq.exporters.export(fin_outline(), str(tdir / "fin_x1.dxf"))
-    lines.append("Foam cutting templates (1:1 DXF) in `cad/templates/`: wing panels (straight, swept), V-tail panel, fin. "
-                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Saddles: `wing_saddle` (swept) or `wing_saddle_straight`.")
+    lines.append("Foam cutting templates (1:1 DXF) in `cad/templates/`: wing panel, V-tail panel, fin. "
+                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing saddle: `wing_saddle`.")
     Path(__file__).with_name("mass_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
