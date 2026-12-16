@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><style>body{margin:0;background:#fff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><canvas id="c"></canvas><canvas id="o" style="position:absolute;left:0;top:0"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {toCreasedNormals, mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+const W=2400,H=1400;
+const cv=document.getElementById('c');
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.outputColorSpace=THREE.SRGBColorSpace;r.localClippingEnabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#f3f5f7');
+const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.7;
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-150,-250,600);sun.target.position.set(240,0,0);
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-450,right:450,top:450,bottom:-450,near:10,far:1500});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.4;
+scene.add(sun,sun.target);scene.add(new THREE.HemisphereLight(0xffffff,0xb0b8c0,0.6));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:0.18}));ground.position.set(240,0,-70);ground.receiveShadow=true;scene.add(ground);
+const clip=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const man=await (await fetch('manifest.json')).json();
+const loader=new STLLoader();const meshes=[];
+for(const p of man.parts){
+  let g=await loader.loadAsync(p.file);g.deleteAttribute('normal');g=mergeVertices(g,1e-3);g=toCreasedNormals(g,Math.PI/7);
+  const m=new THREE.MeshStandardMaterial({color:p.color,roughness:p.rough,metalness:p.metal,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(g,m);mesh.castShadow=mesh.receiveShadow=true;mesh.userData=p;
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:0.22}));
+  mesh.add(e);scene.add(mesh);meshes.push(mesh);
+}
+window.view=(v)=>{
+  for(const m of meshes){const p=m.userData;
+    m.visible=v.only?v.only.includes(p.name)||v.only.includes(p.group):!(v.hide||[]).some(h=>p.group===h||p.name===h);
+    const c=v.cut&&p.clip?[clip]:[];m.material.clippingPlanes=c;m.children[0].material.clippingPlanes=c;
+    m.material.transparent=false;m.material.opacity=1;
+    if(v.ghost&&v.ghost.includes(p.group)){m.material.transparent=true;m.material.opacity=0.18;m.material.depthWrite=false;m.castShadow=false}
+    else{m.material.depthWrite=true;m.castShadow=true}
+    m.position.set(0,0,0);const off=(v.offset||{})[p.group];if(off)m.position.set(...off);
+  }
+  ground.visible=v.ground!==false;
+  const cam=new THREE.PerspectiveCamera(v.fov||30,W/H,1,5000);cam.up.set(...(v.up||[0,0,1]));cam.position.set(...v.cam);cam.lookAt(...v.tgt);
+  r.render(scene,cam);
+  const o=document.getElementById('o');o.width=W;o.height=H;o.style.width=cv.style.width;const x=o.getContext('2d');x.clearRect(0,0,W,H);
+  x.font='600 30px sans-serif';x.fillStyle='#1d2329';x.fillText(v.title||'',40,60);
+  x.font='26px sans-serif';x.fillStyle='#4a525a';(v.sub||'').split('\n').forEach((s,i)=>x.fillText(s,40,100+i*34));
+  if(v.labels){x.font='600 24px sans-serif';
+    v.labels.forEach(([txt,pt,dx,dy])=>{const q=new THREE.Vector3(...pt).project(cam);const sx=(q.x+1)/2*W,sy=(1-q.y)/2*H;
+      x.strokeStyle='#30363d';x.lineWidth=2;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+dx,sy+dy);x.stroke();
+      x.fillStyle='#30363d';x.beginPath();x.arc(sx,sy,5,0,7);x.fill();
+      const tw=x.measureText(txt).width;const tx=sx+dx-(dx<0?tw+8:-8);x.fillStyle='rgba(255,255,255,0.85)';x.fillRect(tx-6,sy+dy-24,tw+12,34);x.fillStyle='#1d2329';x.fillText(txt,tx,sy+dy);});}
+  return true;
+};
+window.labels=man.labels;window.xs=man.xs;window.meta=man;window.ready=true;
+</script></body></html>
