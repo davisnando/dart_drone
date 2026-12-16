@@ -11,17 +11,21 @@ v2 is a conventional small camera plane.
 - All-up mass under 250 g. Camera platform only: no payload release, no target homing or impact guidance.
 
 ## Airframe
-- Same 46 mm body as the dart (nose camera, battery bay, 40x40 FC/ESC lengthwise), plus:
-- Two **all-moving wing panels** on a rotating axis (Nando 2026-12-16): each panel pivots on its own carbon spar at
-  25% chord, driven by its own servo. Span 760 mm, 8.6 dm², 3 mm Depron. Roll + lift control.
-- Wings sit at the CG (not at the nose): a wing at the front with no tail cannot glide with the motor off.
-- Fixed V-tail (2 x 260 mm panels, 5.3 dm²) ahead of the prop for passive stability, sized large enough that the wing can sit 13 mm ahead of the CG so both halves together give real pitch; no elevator (Nando 2026-12-16): pitch from prop cyclic under power and the wing panels; in the motor-off glide the plane flies on its trim (ground-adjustable trim tabs on the V-tail), with the panels setting speed.
-- Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw help under power.
+- Same 46 mm body as the dart (nose camera, battery bay, 40x40 FC/ESC lengthwise).
+- Two **all-moving wing halves**, each on its own carbon spar and servo, controlled independently (Nando 2026-12-16).
+  Roll from the halves turned opposite ways; lift (and a little pitch) from both together.
+- **Wing x position adjustable** (Nando 2026-12-16): the wing sits on a saddle that clamps around the body and slides
+  (centre x = 165-295 mm). `sizing/BUDGET.md` gives the clamp position for each setup.
+- **Tail plugs in, V-tail on or off** (Nando 2026-12-16): the V-tail (2 x 260 mm, 5.3 dm²) or a small fin only, on the
+  same two-screw socket. Some vertical fin is always fitted: without it nothing holds yaw with the motor off.
+- **Swept wing version** (Nando 2026-12-16): 800 mm span, 28° LE sweep, 10 dm². Straight 760 mm wing kept as setup A.
+- No elevator (Nando 2026-12-16): pitch from prop cyclic under power and a little from the wing halves; motor-off the
+  plane flies on its trim. Note: sweep does not add pitch authority to all-moving halves (see BUDGET.md §2).
+- Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Keep the 3505 (Nando 2026-12-16, over a ~27 g motor). Estimated 249 g with ~1 g margin and the battery pushed into the
-  nose for CG. The 250 g limit stays hard: if the weighed parts come in heavy, cut mass elsewhere (lighter pack, thinner
-  prints, no GPS-less extras) or revisit the motor; the limit is not relaxed.
+- Keep the 3505 (Nando 2026-12-16). Estimated 242-248 g depending on setup. The 250 g limit stays hard: if weighed
+  parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules
 - Norway / EASA open A1 sub-250 g: operator registration (camera), max 120 m, VLOS (FPV needs an observer).

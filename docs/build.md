@@ -6,23 +6,30 @@ real motor and re-run `python cad/airframe.py` (CadQuery). `python cad/drawing.p
 ## Print
 | Part | Material | Notes |
 |---|---|---|
-| nose | PLA | camera pocket; battery may slide into it to trim CG |
+| nose | LW-PLA | camera pocket; battery may slide into it to trim CG |
 | battery_bay, hatch_cover | LW-PLA | |
 | electronics_bay | LW-PLA | test-fit the board in the rails first |
-| wing_section | LW-PLA | press 4 brass bushings into the spar holes; servo tray below |
-| wing_root_horn x2 | PLA | clamp on the spar, M2 pinch screw |
 | tail_extension | LW-PLA | |
-| tail | LW-PLA | V-tail slots; glue the 1.5 mm CF motor plate on the face |
-| guard | PLA | bench only |
+| tail | LW-PLA | two M2 bosses on top for the plug-in tail; glue the 1.5 mm CF motor plate on the face |
+| wing_saddle (swept) / wing_saddle_straight | LW-PLA | press 4 brass bushings (5 x 4.1 mm) into the spar bosses; clamp M3 underneath |
+| wing_root_horn x2 | PLA | clamp on the spar next to the bushing, M2 pinch screw |
+| vtail_mount / fin_mount | LW-PLA | plug-in tail, two M2 screws into the tail bosses |
+| guard | PLA | bench only (remove the tail plug-in to fit it) |
 
-## Foam
-Cut 2 wing panels from `cad/templates/wing_panel_x2.dxf` and 2 V-tail panels from `vtail_panel_x2.dxf` (3 mm Depron).
-Bend ~5% camber into the wing panels (heat gun over a form), tape the leading edges, glue each panel to its spar at 25%
-chord. Glue a 15 mm wide bendable trim tab (thin aluminium or 0.5 mm plastic) on each V-tail trailing edge.
+Countersink the M2 coupler screws so the saddle slides over the joints.
+
+## Foam (3 mm Depron)
+Templates in `cad/templates/`: `wing_panel_swept_x2.dxf` or `wing_panel_straight_x2.dxf`, `vtail_panel_x2.dxf`, `fin_x1.dxf`.
+- Straight wing: ~5% camber. Swept wing with V-tail: ~2% camber, 2° washout. Swept wing with V-tail off: flat plate
+  with ~5° washout (Panknin, BUDGET.md) built into each panel on a twisted building board.
+- Tape the leading edges. Glue each panel to its spar along the 25% chord line.
+- V-tail panels and fin: bendable trim tab on the trailing edge.
 
 ## Assemble
-1. Spars through the bushings (left panel on the front spar, right panel on the rear spar), horns on the spar ends inside, pushrods to the two wing servos.
-2. FC/ESC in the rails, RX and GPS on top, antennas away from the prop.
+1. Spars through the saddle bushings, horns on, pushrods to the two wing servos in the saddle deck.
+2. FC/ESC in the rails, RX and GPS on top, antennas away from the prop. Saddle servo leads into the body through the deck hole.
 3. Motor on the plate, angle sensor behind it.
-4. Join the sections (slip couplers, 2x M2 per joint). Balance on the spar line, slide the battery to trim.
+4. Join the sections (slip couplers, 2x M2 countersunk per joint). Plug in the tail you are flying.
+5. Slide the saddle to the x position for the setup (`sizing/BUDGET.md` §1), clamp, then balance on the spar line and
+   fine-trim with the battery. Mark each setup's saddle position on the body.
 Then `docs/bench_test.md`.

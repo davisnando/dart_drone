@@ -24,6 +24,11 @@ Touchdown in the failsafe glide is ~9 m/s, ~10 J, against ~200 J for the dart fa
   not go limp). With the CG at 10% static margin and neutral trims the plane glides by itself.
 - The motor never restarts during glide-down unless the pilot regains the link and commands it.
 
+## Setups
+The same state machine applies to all three setups (`sizing/BUDGET.md`). With the V-tail off (setup C) the glide relies
+on the swept wing's washout and a forward CG for pitch stability and has the least margin: prove C's motor-off glide in
+hand glides before enabling glide-down on it.
+
 ## Pitch in the glide (no elevator)
 With no elevator, the motor-off glide has no strong pitch control: the plane glides at the pitch trim set on the ground
 (trim tabs on the V-tail trailing edges) and the wing panels moved together only nudge its speed. So the hand-glide

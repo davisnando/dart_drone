@@ -1,4 +1,4 @@
-"""Top and side view of the plane with CG and neutral point, from sizing/budget.py.
+"""Top views of the three setups (wing saddle position, tail plug-in, CG and neutral point).
 
 Run:  python cad/drawing.py   -> cad/plane_v2.png   (needs matplotlib)
 """
@@ -14,72 +14,51 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "sizing"))
 import budget as b  # noqa: E402
 
-bx, _, _ = b.solve_layout(0.10)
-rows = b.resolve_parts(b.WING_X, bx)
-total, cg = b.totals(rows)
-np_x = b.neutral_point(b.WING_X)[0]
-
-R = b.BODY_OD / 2
-L = b.TAIL_END
-fig, (top, side) = plt.subplots(2, 1, figsize=(9, 9), gridspec_kw={"height_ratios": [2.2, 1]})
-
-# ---- top view (x along the body to the right, y up)
-top.add_patch(plt.Rectangle((0, -R), L, 2 * R, fc="#d9d9d9", ec="k"))
-for x in (b.NOSE_END, b.BATT_END, b.ELEC_END, b.WING_END, b.EXT_END):
-    top.plot([x, x], [-R, R], "k:", lw=0.6)
-semi = b.SPAN / 2
-for s in (1, -1):
-    le_root = b.WING_X - b.PIVOT_FRAC * b.ROOT_C
-    le_tip = b.WING_X - b.PIVOT_FRAC * b.TIP_C
-    pts = [(le_root, s * R), (le_root + b.ROOT_C, s * R), (le_tip + b.TIP_C, s * semi), (le_tip, s * semi)]
-    top.add_patch(plt.Polygon(pts, fc="#9ecae1", ec="k"))
-    top.plot([b.WING_X, b.WING_X], [s * R, s * semi], "b--", lw=1)
-    # V-tail in plan view (projected)
-    yspan = b.VT_SPAN * math.cos(math.radians(b.TAIL_DIHEDRAL))
-    vt = [(b.VT_ROOT_LE, s * R), (b.VT_ROOT_LE + b.VT_ROOT_C, s * R),
-          (b.VT_ROOT_LE + b.VT_ROOT_C, s * (R + yspan)), (b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C, s * (R + yspan))]
-    top.add_patch(plt.Polygon(vt, fc="#fdd0a2", ec="k"))
-    el = [(b.VT_ROOT_LE + b.VT_ROOT_C * 0.87, s * R), (b.VT_ROOT_LE + b.VT_ROOT_C, s * R),
-          (b.VT_ROOT_LE + b.VT_ROOT_C, s * (R + yspan)), (b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C * 0.13, s * (R + yspan))]
-    top.add_patch(plt.Polygon(el, fc="#fd8d3c", ec="k", alpha=0.8))
-top.plot([b.PROP_X, b.PROP_X], [-63.5, 63.5], "k", lw=3)
-top.plot(cg, 0, "o", ms=10, mfc="w", mec="k")
-top.plot(cg, 0, "k+", ms=10)
-top.plot(np_x, 0, "r^", ms=8)
-top.text(cg, -semi * 0.18, f"CG {cg:.0f}", ha="center")
-top.text(np_x, semi * 0.14, f"NP {np_x:.0f}", ha="center", color="r")
-top.text(b.WING_X + 70, semi - 40, "pivot axis of each\nall-moving wing panel\n(own spar + servo)", ha="left", color="b", fontsize=8)
-top.text(b.VT_ROOT_LE + 5, -(R + 200), "V-tail 35° up, fixed\n(trim tabs, orange)", ha="left", va="top", fontsize=8)
-top.text(b.PROP_X + 8, 70, "5\" pusher\n(swashplateless)", fontsize=8)
-top.text(10, R + 6, "camera", fontsize=8)
-top.set_title(f"Hand-launched camera plane v2: span {b.SPAN:.0f} mm, wing {b.S*100:.1f} dm², "
-              f"{total:.0f} g, motor {b.MOTOR}")
-top.set_aspect("equal")
-top.set_xlim(-20, 520)
-top.set_ylim(-semi - 30, semi + 30)
-top.set_xlabel("x from nose tip (mm)")
-
-# ---- side view
-side.add_patch(plt.Rectangle((0, -R), L, 2 * R, fc="#d9d9d9", ec="k"))
-h = b.VT_SPAN * math.sin(math.radians(b.TAIL_DIHEDRAL))
-side.add_patch(plt.Polygon([(b.VT_ROOT_LE, R), (b.VT_ROOT_LE + b.VT_ROOT_C, R),
-                            (b.VT_ROOT_LE + b.VT_ROOT_C, R + h), (b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C, R + h)],
-                           fc="#fdd0a2", ec="k"))
-side.plot([b.WING_X - b.PIVOT_FRAC * b.ROOT_C, b.WING_X + (1 - b.PIVOT_FRAC) * b.ROOT_C], [8, 8], "b", lw=3)
-side.plot([b.PROP_X, b.PROP_X], [-63.5, 63.5], "k", lw=3)
-names = {"Battery 3S": "battery", "FC + FOC": "FC/ESC", "Motor 3": "motor", "Motor 2": "motor", "Camera": "camera"}
-for name, m, x, *_ in rows:
-    for k, lbl in names.items():
-        if name.startswith(k):
-            side.plot(x, -R - 8, "kv", ms=5)
-            side.text(x, -R - 26, f"{lbl}\n{m:.0f} g", ha="center", fontsize=8, va="top")
-side.plot(cg, 0, "o", ms=10, mfc="w", mec="k")
-side.plot(cg, 0, "k+", ms=10)
-side.set_aspect("equal")
-side.set_xlim(-20, 520)
-side.set_ylim(-110, R + h + 15)
-side.set_xlabel("side view")
+R = b.R
+fig, axes = plt.subplots(1, len(b.CONFIGS), figsize=(15, 5.6), sharey=True)
+for ax, c in zip(axes, b.CONFIGS):
+    r = b.solve(c)
+    g = b.wing_geom(c)
+    ax.add_patch(plt.Rectangle((-R, 0), 2 * R, b.TAIL_END, fc="#d9d9d9", ec="k"))
+    # saddle travel
+    ax.add_patch(plt.Rectangle((-R - 4, b.SADDLE_RANGE[0]), 2 * R + 8, b.SADDLE_RANGE[1] - b.SADDLE_RANGE[0],
+                               fc="none", ec="g", ls=":", lw=1))
+    xs = r["saddle"]
+    ax.add_patch(plt.Rectangle((-R - 3, xs - b.SADDLE_L / 2), 2 * R + 6, b.SADDLE_L, fc="#74c476", ec="k"))
+    # wing halves: root LE so that the root quarter chord sits on the saddle centre
+    t_le = g["t_le"]
+    semi = c.span / 2
+    le_root = xs - 0.25 * c.root_c - R * t_le
+    for s in (1, -1):
+        y0, y1 = R, semi
+        pts = [(s * y0, le_root + y0 * t_le), (s * y0, le_root + y0 * t_le + c.root_c),
+               (s * y1, le_root + y1 * t_le + c.tip_c), (s * y1, le_root + y1 * t_le)]
+        ax.add_patch(plt.Polygon(pts, fc="#9ecae1", ec="k"))
+        ax.plot([s * y0, s * y1], [xs, xs + (y1 - y0) * g["t_c4"]], "b--", lw=1)
+    if c.tail == "vtail":
+        yspan = b.VT_SPAN * math.cos(math.radians(b.VT_DIHEDRAL))
+        for s in (1, -1):
+            ax.add_patch(plt.Polygon([(s * R, b.VT_ROOT_LE), (s * R, b.VT_ROOT_LE + b.VT_ROOT_C),
+                                      (s * (R + yspan), b.VT_ROOT_LE + b.VT_ROOT_C),
+                                      (s * (R + yspan), b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C)], fc="#fdd0a2", ec="k"))
+    else:
+        ax.plot([0, 0], [b.FIN_ROOT_LE, b.FIN_ROOT_LE + b.FIN_ROOT_C], color="#e6550d", lw=4)
+        ax.text(8, b.FIN_ROOT_LE + 40, "fin", color="#e6550d")
+    ax.plot([-63.5, 63.5], [b.PROP_X, b.PROP_X], "k", lw=3)
+    ax.plot(0, r["cg"], "o", ms=10, mfc="w", mec="k")
+    ax.plot(0, r["cg"], "k+", ms=10)
+    ax.plot(0, r["np"], "r^", ms=7)
+    ax.text(-semi + 10, r["cg"], f"CG {r['cg']:.0f}", va="center", fontsize=8)
+    ax.text(-semi + 10, r["np"] + 14, f"NP {r['np']:.0f}", color="r", va="center", fontsize=8)
+    ax.text(R + 6, xs - 30, f"saddle\nx = {xs:.0f}", color="g", fontsize=8)
+    ax.set_title(f"{c.name}\n{r['m']:.0f} g, {g['S']*100:.1f} dm², SM {r['sm']*100:.0f}%", fontsize=10)
+    ax.set_aspect("equal")
+    ax.set_xlim(-semi - 20, semi + 20)
+    ax.set_ylim(500, -20)
+    ax.set_xlabel("y (mm)")
+axes[0].set_ylabel("x from nose tip (mm)")
+fig.suptitle("Sliding wing saddle (green, dotted = travel) and plug-in tail; dashed = pivot axis of each wing half", fontsize=11)
 fig.tight_layout()
 out = Path(__file__).with_name("plane_v2.png")
-fig.savefig(out, dpi=130)
+fig.savefig(out, dpi=120)
 print(out)

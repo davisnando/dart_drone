@@ -27,22 +27,34 @@ M2_TAP = 1.7
 # section stations (x from nose tip, mm)
 NOSE_END = 75.0      # nose: camera
 BATT_END = 150.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
-ELEC_END = 200.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
-WING_END = 245.0     # wing section: two pivot spars + two wing servos
+ELEC_END = 245.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
 EXT_END = 320.0      # tail extension: lengthens the tail arm
-TAIL_END = 450.0     # tail: V-tail root sockets, motor mount face
+TAIL_END = 450.0     # tail: plug-in tail socket, motor mount face
+# battery bay, electronics bay and extension share one 46 mm OD, so the wing saddle slides over
+# x = 165..295 (saddle centre). Countersink the M2 coupler screws so the saddle passes them.
 
-# wing pivots: two 4x2 mm carbon spars cross the body side by side (each panel on its own spar)
-WING_X = (ELEC_END + WING_END) / 2
+# wing saddle: split clamp ring that slides along the body; two spar bushings on a deck on top
+# (shoulder wing). Each wing half turns on its own 4x2 mm carbon spar, driven by its own servo.
+SADDLE_L = 36.0
+SADDLE_T = 1.6       # ring wall
 SPAR_D = 4.0
-SPAR_DX = 7.0        # spars at WING_X -/+ 7 mm (left panel front, right panel rear)
-SPAR_Z = 8.0         # above the centre line, battery leads pass below
-BUSH_OD = 8.0
-SPAN, ROOT_C, TIP_C, PIVOT_FRAC = 760.0, 130.0, 95.0, 0.25
+BUSH_OD, BUSH_L = 8.0, 30.0
+DECK_H = 12.0        # deck height above the body top; spar axis at mid deck
+DECK_L, DECK_W = 30.0, 27.0
+SWEEP_C4 = {"straight": 2.0, "swept": 25.8}   # quarter-chord sweep, deg (from sizing/budget.py)
+WINGS = {  # span, root chord, tip chord, LE sweep (deg) - match sizing/budget.py CONFIGS
+    "straight": (760.0, 130.0, 95.0, 0.0),
+    "swept": (800.0, 160.0, 90.0, 28.0),
+}
+PIVOT_FRAC = 0.25
 
-# V-tail: two fixed 3 mm Depron panels in slots, 35 deg up, fixed, trim tabs only
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 335.0, 115.0, 90.0, 260.0, 35.0
-VT_SLOT_W = 3.4
+# plug-in tail: a curved base that screws onto the top of the tail section, carrying either
+# the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
+PLUG_X0, PLUG_L = 335.0, 112.0
+VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 115.0, 90.0, 260.0, 35.0
+FIN_ROOT_C, FIN_TIP_C, FIN_H = 115.0, 75.0, 130.0
+FOAM_SLOT = 3.4
+PLUG_SCREW_X = (PLUG_X0 + 15, PLUG_X0 + PLUG_L - 25)
 
 # camera: DJI O4 Air Unit camera module 13.44 x 12.36 x 16.50 mm [spec]
 CAM_W, CAM_H, CAM_D = 13.6, 12.6, 16.5
@@ -186,13 +198,10 @@ def tail():
         hole = (cq.Workplane("YZ").workplane(offset=EXT_END + 13)
                 .center((OD / 2 - 2) * math.cos(a), (OD / 2 - 2) * math.sin(a)).circle(M2_TAP / 2).extrude(12))
         t = t.union(boss.intersect(tube(EXT_END, TAIL_END, OD, 0.01))).cut(hole)
-    # V-tail root slots, 35 deg above horizontal on each side
-    for sgn in (1, -1):
-        ang = math.radians(VT_DIHEDRAL) * sgn
-        slot = (cq.Workplane("XY").box(VT_ROOT_C, VT_SLOT_W, OD)
-                .translate((VT_ROOT_LE + VT_ROOT_C / 2, 0, OD / 2 + ID / 2 - 6))
-                .rotate((0, 0, 0), (1, 0, 0), -math.degrees(math.pi / 2 - ang) * sgn))
-        t = t.cut(slot.intersect(tube(EXT_END, TAIL_END - 2, OD + 2, ID - 10)))
+    # plug-in tail socket: two internal bosses under the top wall, tapped M2
+    for x in PLUG_SCREW_X:
+        boss = cq.Workplane("XY").box(8, 8, 6).translate((x, 0, ID / 2 - 2)).intersect(tube(EXT_END, TAIL_END, ID + 0.5, 0.01))
+        t = t.union(boss).cut(cq.Workplane("XY").circle(M2_TAP / 2).extrude(OD).translate((x, 0, 0)))
     return t
 
 
@@ -215,30 +224,67 @@ def guard():
     return g
 
 
-def wing_section():
-    """Wing station: two spar bushings across the body and a tray for the two wing servos."""
-    b = tube(ELEC_END, WING_END)
-    for dx in (-SPAR_DX, SPAR_DX):
-        bush = (cq.Workplane("XZ").workplane(offset=-ID / 2).center(WING_X + dx, SPAR_Z)
-                .circle(BUSH_OD / 2).extrude(ID))
-        b = b.union(bush.translate((0, 0, 0)))
-    for dx in (-SPAR_DX, SPAR_DX):
-        hole = (cq.Workplane("XZ").workplane(offset=-OD).center(WING_X + dx, SPAR_Z)
-                .circle(SPAR_D / 2 + 0.15).extrude(2 * OD))
-        b = b.cut(hole)
-    # servo tray: two servos side by side, lying flat, outputs up toward the spar horns
-    floor_z = -12.0
-    tray = (cq.Workplane("XY").box(WING_END - ELEC_END - 2 * COUPLER_L + 4, 2 * SERVO_W + 6, 2.0)
-            .translate((WING_X, 0, floor_z - 1)).intersect(tube(ELEC_END, WING_END, ID + 0.5, 0.01)))
-    for s_ in (1, -1):
-        tray = tray.cut(cq.Workplane("XY").box(4, 3, 3).translate((WING_X, s_ * (SERVO_W / 2 + 0.5), floor_z - 1)))
-    b = b.union(tray)
-    # horn clearance windows in the wall around each spar exit
-    for s_ in (1, -1):
-        b = b.cut(cq.Workplane("XY").box(2 * SPAR_DX + 10, 4, 10).translate((WING_X, s_ * (ID / 2 - 1.5), SPAR_Z - 9)))
-    b = b.cut(screw_holes(ELEC_END + COUPLER_L / 2))
-    b = b.union(coupler(WING_END))
-    return b
+def wing_saddle(kind):
+    """Sliding wing mount. Split ring clamps on the body with one M3 screw underneath;
+    deck on top holds two servos (lying along x, outputs up) and two spar bushings swept back
+    along the wing's quarter-chord line. Slide it to the x position given in sizing/BUDGET.md."""
+    sweep = math.radians(SWEEP_C4[kind])
+    ring = tube(0, SADDLE_L, OD + 2 * SADDLE_T, OD + 0.4)
+    deck_w = 2 * (BUSH_L * math.cos(sweep) + 6)
+    # lightening windows in the ring sides
+    for sgn in (1, -1):
+        ring = ring.cut(cq.Workplane("XY").box(SADDLE_L - 10, 12, 14).translate((SADDLE_L / 2, sgn * OD / 2, -4)))
+    deck = cq.Workplane("XY").box(DECK_L, DECK_W, DECK_H + 4).translate((SADDLE_L / 2, 0, OD / 2 + DECK_H / 2))
+    s = ring.union(deck)
+    zc = OD / 2 + DECK_H / 2 + 2
+    for sgn in (1, -1):
+        d = cq.Vector(math.sin(sweep), sgn * math.cos(sweep), 0)
+        p0 = cq.Vector(SADDLE_L / 2 - 3 * math.tan(sweep), sgn * 3, zc)
+        bush = cq.Workplane(cq.Plane(origin=p0, xDir=cq.Vector(0, 0, 1), normal=d)).circle(BUSH_OD / 2).extrude(BUSH_L)
+        hole = cq.Workplane(cq.Plane(origin=p0 - d * 2, xDir=cq.Vector(0, 0, 1), normal=d)).circle(SPAR_D / 2 + 0.15).extrude(BUSH_L + 4)
+        s = s.union(bush).cut(hole)
+    # two servo pockets in the deck, side by side, outputs up
+    for sgn in (1, -1):
+        s = s.cut(cq.Workplane("XY").box(SERVO_L, SERVO_W, DECK_H + 10).translate((SADDLE_L / 2, sgn * (SERVO_W / 2 + 0.6), OD / 2 + DECK_H / 2 + 3)))
+    # wire hole into the body
+    s = s.cut(cq.Workplane("XY").box(10, 6, 8).translate((SADDLE_L / 2, 0, OD / 2)))
+    # split + clamp ears underneath
+    s = s.cut(cq.Workplane("XY").box(SADDLE_L + 2, 1.5, 10).translate((SADDLE_L / 2, 0, -(OD / 2 + 2))))
+    ears = cq.Workplane("XY").box(12, 10, 8).translate((SADDLE_L / 2, 0, -(OD / 2 + 6)))
+    ears = ears.cut(cq.Workplane("XY").box(18, 1.5, 10).translate((SADDLE_L / 2, 0, -(OD / 2 + 6))))
+    ears = ears.cut(cq.Workplane("XZ").center(SADDLE_L / 2, -(OD / 2 + 6)).circle(1.6).extrude(10, both=True))
+    ears = ears.cut(tube(0, SADDLE_L, OD + 0.4, 0.01))
+    return s.union(ears)
+
+
+def _plug_base():
+    base = tube(PLUG_X0, PLUG_X0 + PLUG_L, OD + 2.6, OD + 0.2).intersect(
+        cq.Workplane("XY").box(PLUG_L, 28, OD).translate((PLUG_X0 + PLUG_L / 2, 0, OD / 2 + 8)))
+    for x in PLUG_SCREW_X:
+        base = base.cut(cq.Workplane("XY").circle(M2_CLEAR / 2).extrude(OD).translate((x, 0, 0)))
+    return base
+
+
+def _slot_rib(angle_deg):
+    """Rib on the body top at angle_deg from horizontal (90 = vertical) with a foam slot."""
+    rib = cq.Workplane("XY").box(PLUG_L - 20, 6.4, 9).translate((PLUG_X0 + PLUG_L / 2 + 5, 0, 4.5))
+    slot = cq.Workplane("XY").box(PLUG_L + 2, FOAM_SLOT, 8).translate((PLUG_X0 + PLUG_L / 2, 0, 5.5))
+    r = rib.cut(slot).rotate((0, 0, 0), (1, 0, 0), angle_deg - 90).translate((0, 0, OD / 2 + 0.5))
+    return r
+
+
+def vtail_mount():
+    m = _plug_base()
+    for sgn in (1, -1):
+        rib = _slot_rib(90 - VT_DIHEDRAL)
+        if sgn < 0:
+            rib = rib.mirror("XZ")
+        m = m.union(rib.translate((0, sgn * 6, 0)))
+    return m
+
+
+def fin_mount():
+    return _plug_base().union(_slot_rib(90))
 
 
 def wing_root_horn():
@@ -252,23 +298,28 @@ def wing_root_horn():
 
 
 def tail_extension():
-    b = tube(WING_END, EXT_END, OD, OD - 1.6)
-    b = b.cut(screw_holes(WING_END + COUPLER_L / 2))
+    b = tube(ELEC_END, EXT_END, OD, OD - 1.6)
+    b = b.cut(screw_holes(ELEC_END + COUPLER_L / 2))
     b = b.union(coupler(EXT_END))
     return b
 
 
-def wing_panel_outline():
-    """Flat cutting template of one wing panel (3 mm Depron), root at y=0, LE along x.
-    Spar line at PIVOT_FRAC chord. Export as DXF."""
-    semi = SPAN / 2 - OD / 2
-    pts = [(0, 0), (ROOT_C, 0), (TIP_C + (ROOT_C - TIP_C) * PIVOT_FRAC, semi),
-           ((ROOT_C - TIP_C) * PIVOT_FRAC, semi)]
+def wing_panel_outline(kind):
+    """Flat cutting template of one wing panel (3 mm Depron), root at y=0. Spar line at 25% chord."""
+    span, root, tip, le = WINGS[kind]
+    semi = span / 2 - OD / 2
+    dx = semi * math.tan(math.radians(le))
+    pts = [(0, 0), (root, 0), (dx + tip, semi), (dx, semi)]
     return cq.Workplane("XY").polyline(pts).close()
 
 
 def vtail_outline():
     pts = [(0, 0), (VT_ROOT_C, 0), (VT_ROOT_C, VT_SPAN), (VT_ROOT_C - VT_TIP_C, VT_SPAN)]
+    return cq.Workplane("XY").polyline(pts).close()
+
+
+def fin_outline():
+    pts = [(0, 0), (FIN_ROOT_C, 0), (FIN_ROOT_C, FIN_H), (FIN_ROOT_C - FIN_TIP_C, FIN_H)]
     return cq.Workplane("XY").polyline(pts).close()
 
 
@@ -285,16 +336,20 @@ def hatch_cover():
 
 
 PARTS = {
-    "nose": (nose, PLA, 1),
+    "nose": (nose, LWPLA, 1),                     # LW-PLA: lighter, and soaks up landings
     "battery_bay": (battery_bay, LWPLA, 1),
     "hatch_cover": (hatch_cover, LWPLA, 1),
-    "wing_section": (wing_section, LWPLA, 1),   # bushings: press in 4 mm ID brass tube
-    "wing_root_horn": (wing_root_horn, PLA, 2),   # CG reported in the part's own frame
     "electronics_bay": (electronics_bay, LWPLA, 1),
     "tail_extension": (tail_extension, LWPLA, 1),
-    "tail": (tail, LWPLA, 1),                    # glue a 1.5 mm CF motor plate on the face
+    "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
+    "wing_saddle": (lambda: wing_saddle("swept"), LWPLA, 1),   # brass bushings pressed in
+    "wing_saddle_straight": (lambda: wing_saddle("straight"), LWPLA, 1),
+    "wing_root_horn": (wing_root_horn, PLA, 2),   # CG reported in the part's own frame
+    "vtail_mount": (vtail_mount, LWPLA, 1),
+    "fin_mount": (fin_mount, LWPLA, 1),
     "guard": (guard, PLA, 1),                     # bench only, not flown
 }
+NOT_FLOWN_TOGETHER = {"guard", "wing_saddle_straight", "fin_mount"}
 
 
 def main():
@@ -309,17 +364,20 @@ def main():
         v = shape.val().Volume() / 1000
         cx = shape.val().Center().x
         m = v * rho * qty
-        if name != "guard":
+        if name not in NOT_FLOWN_TOGETHER:
             total += m
         mat = "PLA" if rho == PLA else "LW-PLA"
         lines.append(f"| {name} | {qty} | {mat} | {v:.1f} | {m:.1f} | {cx:.0f} |")
         cq.exporters.export(shape, str(OUT / f"{name}.stl"), tolerance=0.05, angularTolerance=0.1)
-    lines.append(f"| **Total printed (flying)** | | | | **{total:.1f}** | |\n")
+    lines.append(f"| **Total printed (swept wing + V-tail)** | | | | **{total:.1f}** | |\n")
     tdir = OUT.parent / "templates"
     tdir.mkdir(exist_ok=True)
-    cq.exporters.export(wing_panel_outline(), str(tdir / "wing_panel_x2.dxf"))
+    for kind in WINGS:
+        cq.exporters.export(wing_panel_outline(kind), str(tdir / f"wing_panel_{kind}_x2.dxf"))
     cq.exporters.export(vtail_outline(), str(tdir / "vtail_panel_x2.dxf"))
-    lines.append("Foam cutting templates (1:1 DXF): `cad/templates/wing_panel_x2.dxf`, `cad/templates/vtail_panel_x2.dxf`.")
+    cq.exporters.export(fin_outline(), str(tdir / "fin_x1.dxf"))
+    lines.append("Foam cutting templates (1:1 DXF) in `cad/templates/`: wing panels (straight, swept), V-tail panel, fin. "
+                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Saddles: `wing_saddle` (swept) or `wing_saddle_straight`.")
     Path(__file__).with_name("mass_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
