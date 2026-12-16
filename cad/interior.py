@@ -44,10 +44,10 @@ def components(batt_x, pivot_x):
         "camera (O4)": (box(CAMERA, af.WALL + CAMERA[0] / 2 + 0.5, 0, 0), "#2d3436"),
         "battery 3S 300": (box(PACK, batt_x, 0, floor_z + PACK[2] / 2), "#e84393"),
         "XT30": (box(XT30, batt_x + PACK[0] / 2 + XT30[0] / 2 + 1, 0, floor_z + 4), "#fdcb6e"),
-        "GPS M100 Mini": (box(GPS, (af.NOSE_END + af.BATT_END) / 2 + 10, 0, af.ID / 2 - 3.0 - GPS[2] / 2), "#00b894"),
+        "GPS M100 Mini": (box(GPS, (af.NOSE_END + af.BATT_END) / 2, 0, (af.ID / 2 - 9 ** 2 / af.ID) - 1.0 - GPS[2] / 2), "#00b894"),
         "FC + FOC ESC": (box((FC[0], FC[1], af.PCB_T), fc_x, 0, 0).union(box((FC[0] - 2, FC[1] - 8, FC[2]), fc_x, 0, 0.5)), "#0984e3"),
-        "O4 transmission module": (box(VTX, fc_x, 0, 3.5 + 0.8 + VTX[2] / 2), "#636e72"),
-        "ELRS RP1 V2": (box(RX, fc_x + 8, 0, -2.5 - 0.5 - RX[2] / 2), "#6c5ce7"),
+        "O4 transmission module": (box(VTX, fc_x, 0, af.TRAY_Z + af.TRAY_T / 2 + VTX[2] / 2), "#636e72"),
+        "ELRS RP1 V2": (box(RX, fc_x + 8, 0, -af.ID / 2 + 16 - RX[2] / 2), "#6c5ce7"),
         "servo L (KST X06)": (box(SERVO, pivot_x - 25, -2, sz), "#2d3436"),
         "servo R (KST X06)": (box(SERVO, pivot_x + 25, -2, sz), "#2d3436"),
         "angle sensor": (cq.Workplane("YZ").workplane(offset=af.TAIL_END - af.MOUNT_T - SENSOR_T - 3)
@@ -60,9 +60,9 @@ def components(batt_x, pivot_x):
         "GPS lead": (rod((af.BATT_END - 20, 0, 15.5), (fc_x - 15, 0, 9), 1.5), "#00b894"),
         "servo leads": (rod((pivot_x - 25, 0, top + 1), (fc_x + 18, 0, top + 1), 2.5), "#fab1a0"),
         "O4 antenna (80 mm, out of the top behind the wing)":
-            (rod((300, 0, af.OD / 2 - 2), (330, 0, af.OD / 2 + 70), 1.5), "#2d3436"),
-        "O4 coax": (rod((fc_x + 12, 4, 10), (300, 4, af.OD / 2 - 3), 1.2), "#636e72"),
-        "ELRS T-antenna (inside, along the floor)": (rod((af.NOSE_END + 30, 0, -af.ID / 2 + 3), (fc_x + 5, 0, -af.ID / 2 + 3), 1.5), "#a29bfe"),
+            (rod((af.ANT_X, 0, af.OD / 2 - 2), (af.ANT_X + 30, 0, af.OD / 2 + 70), 1.5), "#2d3436"),
+        "O4 coax": (rod((fc_x + 12, 4, 10), (af.ANT_X, 4, af.OD / 2 - 4), 1.2), "#636e72"),
+        "ELRS T-antenna (inside, along the floor)": (rod((af.BATT_END + 11, 9, -af.ID / 2 + 2.4), (af.ELEC_END - 11, 9, -af.ID / 2 + 2.4), 1.2), "#a29bfe"),
     }
     return c, wires
 
@@ -73,6 +73,8 @@ def structure(pivot_x):
     s = {n: af.PARTS[n][0]() for n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "tail")}
     s["wing_section"] = af.wing_section().translate((pivot_x - nom, 0, 0))
     s["pivot_frame"] = af.pivot_frame().translate((pivot_x - nom, 0, 0))
+    s["vtx_tray"] = af.vtx_tray()
+    s["sensor_mount"] = af.sensor_mount()
     for sg in (1, -1):
         d = af.pivot_disc().translate((pivot_x, af.OD / 2, 0))
         s[f"disc{sg}"] = d if sg > 0 else d.mirror("XZ")

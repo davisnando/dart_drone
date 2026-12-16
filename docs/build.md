@@ -7,13 +7,15 @@ real motor and re-run `python cad/airframe.py` (CadQuery). `python cad/drawing.p
 | Part | Material | Notes |
 |---|---|---|
 | nose | LW-PLA | camera pocket; battery may slide into it to trim CG |
-| battery_bay, hatch_cover | LW-PLA | |
-| electronics_bay | LW-PLA | test-fit the board in the rails first |
+| battery_bay, hatch_cover | LW-PLA | GPS glued in the pocket under the hatch cover, facing up; XT30 rides loose on its lead so the pack can slide to trim |
+| electronics_bay | LW-PLA | rails with two slots (FC below, O4 tray above), RX cradle on the floor, 2 ELRS antenna clips, zip-tie bar for the rear bundle; test-fit the board first |
+| vtx_tray | PLA | slides into the upper rail slots; O4 module on foam tape, coax to the front |
+| sensor_mount | PLA | ring glued inside the tail cone ahead of the motor plate; angle sensor on 2 M2 standoffs (16 mm pattern, set from your board), cables through the top notch |
 | wing_section | LW-PLA | 80 mm long, a 20.6 mm hole with an inner collar on each side for the disc |
 | spacer_10 x2, spacer_20 | LW-PLA | 40 mm of rings in all; stack them in front of / behind the wing section to set the wing x |
 | pivot_frame | PLA | glued inside the wing section: 4 brass bushings for the half-shafts, two servo cradles |
 | pivot_disc x2 | PLA | 20 mm, flush with the body skin; turns with the half-shaft; horn inside; 2 M2 heat-set inserts |
-| tail | LW-PLA | two M2 bosses on top for the plug-in tail; glue the 1.5 mm CF motor plate on the face |
+| tail | LW-PLA | two M2 bosses on top for the plug-in tail; glue the 1.5 mm CF motor plate on the face; O4 antenna exits through the 3.2 mm boss on top, in a short heat-shrink sleeve |
 | wing_root_hub x2 | PLA | root fairing: 0.5 mm shell lofted from a fat 22% section over the disc to the airfoil 14 mm out; root face follows the body; 2 M2 screw towers (ball-end key through two holes underneath); spar tube. `wing_root_hub_reflex` for setup B |
 | vtail_mount / fin_mount | LW-PLA | plug-in tail with faired root sockets (13% to NACA 0008 over 10 mm), two M2 screws into the tail bosses |
 | guard | PLA | bench only (remove the tail plug-in to fit it) |

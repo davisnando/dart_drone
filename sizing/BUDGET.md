@@ -12,17 +12,17 @@ Layout: the dart's 46 mm body; two all-moving wing halves, each on its own carbo
 | LE sweep / quarter-chord sweep | 0° / -2° | 0° / -2° |
 | Wing area, aspect ratio | 4.94 dm², 5.5 | 4.94 dm², 5.5 |
 | Airfoil | NACA 3409, hot-wire EPS core | 9% reflex (Cm0 +0.02), hot-wire EPS core |
-| All-up mass | **230 g** (20 g margin) | **228 g** (22 g margin) |
-| Wing loading | 46.7 g/dm² | 46.2 g/dm² |
-| Stall speed | **8.2 m/s** (CL_max 1.1, est) | **9.1 m/s** (CL_max 0.9, est) |
+| All-up mass | **234 g** (16 g margin) | **232 g** (18 g margin) |
+| Wing loading | 47.5 g/dm² | 47.0 g/dm² |
+| Stall speed | **8.3 m/s** (CL_max 1.1, est) | **9.1 m/s** (CL_max 0.9, est) |
 | Tail | V-tail 2 × 120 mm, 1.6 dm², V_h 0.20 | fin 85 mm tall, 0.6 dm² |
 | Static margin (target) | 8% MAC (8%) | 5% MAC (5%) |
 | **Wing pivot x / spacers in front of the wing section** | **x = 250 mm / 30 mm** | **x = 250 mm / 30 mm** |
 | Wing aero centre / CG / neutral point | 250 / 246 / 254 mm | 250 / 242 / 247 mm |
-| Battery centre | x = 85 mm (reaching into the nose) | x = 58 mm (reaching into the nose) |
+| Battery centre | x = 93 mm (reaching into the nose) | x = 66 mm (reaching into the nose) |
 | Pitch from both halves +5° at 10 m/s (+ = nose up) | -4 mN·m | -8 mN·m |
-| Motor-off glide (1.35 × stall) | L/D 7.9 at 11.1 m/s, sink 1.41 m/s | L/D 7.6 at 12.2 m/s, sink 1.60 m/s |
-| Flight time, 3S 300 (guess-heavy) | ~12 min (13 W avg) | ~10 min (15 W avg) |
+| Motor-off glide (1.35 × stall) | L/D 7.9 at 11.2 m/s, sink 1.42 m/s | L/D 7.6 at 12.3 m/s, sink 1.62 m/s |
+| Flight time, 3S 300 (guess-heavy) | ~11 min (13 W avg) | ~10 min (16 W avg) |
 | Pitch trim with the motor off | V-tail trim tabs | reflex airfoil only (tailless plank) |
 
 ## 2. How small can the wing be?
@@ -31,11 +31,11 @@ Same straight wing shape scaled down, V-tail on, CG at 8% margin, 3505 motor:
 
 | Span | Area | Mass | Wing loading | Stall | Glide L/D | Touchdown energy |
 |---|---:|---:|---:|---:|---:|---:|
-| 600 mm | 6.3 dm² | 231 g | 37 g/dm² | 7.3 m/s | 8.8 | 11 J |
-| 560 mm | 5.6 dm² | 231 g | 41 g/dm² | 7.7 m/s | 8.4 | 13 J |
-| 520 mm ← chosen | 4.9 dm² | 230 g | 47 g/dm² | 8.2 m/s | 7.9 | 14 J |
-| 480 mm | 4.2 dm² | 230 g | 55 g/dm² | 8.9 m/s | 7.3 | 17 J |
-| 440 mm | 3.6 dm² | 230 g | 63 g/dm² | 9.6 m/s | 6.8 | 19 J |
+| 600 mm | 6.3 dm² | 235 g | 37 g/dm² | 7.4 m/s | 8.8 | 12 J |
+| 560 mm | 5.6 dm² | 235 g | 42 g/dm² | 7.8 m/s | 8.4 | 13 J |
+| 520 mm ← chosen | 4.9 dm² | 234 g | 47 g/dm² | 8.3 m/s | 7.9 | 15 J |
+| 480 mm | 4.2 dm² | 234 g | 56 g/dm² | 9.0 m/s | 7.3 | 17 J |
+| 440 mm | 3.6 dm² | 234 g | 64 g/dm² | 9.7 m/s | 6.8 | 20 J |
 
 The wing barely changes the mass (the body, motor and battery dominate), so a smaller wing mostly raises the stall speed and lowers the glide. Nando 2026-12-16 22:12 asked for a smaller plane: 520 mm (stall ~8.2 m/s with the NACA 3409 wing) is the smallest that still hand-launches reliably and glides near 7.5:1 motor-off. Stall above ~8.5 m/s (480 mm and below) makes hand launches unreliable and the failsafe glide land harder; that is the floor for this design.
 
@@ -50,8 +50,8 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 
 | Case | Touchdown | Energy |
 |---|---:|---:|
-| A: straight wing + V-tail: glide-down | 11 m/s | 14 J |
-| B: straight wing, V-tail off (fin only): glide-down | 12 m/s | 17 J |
+| A: straight wing + V-tail: glide-down | 11 m/s | 15 J |
+| B: straight wing, V-tail off (fin only): glide-down | 12 m/s | 18 J |
 | Old dart: motor cut at 120 m | ~43 m/s | ~200 J |
 
 ## 5. Mass and CG per setup
@@ -64,15 +64,16 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 | DJI O4 Air Unit transmission module 30x30x6, above the FC | 5.1 | 178 | spec |  |
 | O4 antenna 80 mm, out of the top behind the wing | 0.8 | 305 | spec |  |
 | Nose (CAD, LW-PLA) | 9.4 | 36 | est |  |
-| Battery 3S 300 mAh LiPo + leads | 26.0 | 85 | est | slides to trim CG |
-| Battery bay + hatch (CAD, LW-PLA) | 10.3 | 118 | est |  |
+| Battery 3S 300 mAh LiPo + leads | 26.0 | 93 | est | slides to trim CG |
+| Battery bay + hatch (CAD, LW-PLA) | 10.6 | 118 | est |  |
 | FC + FOC ESC board 40x40 | 12.0 | 180 | guess | weigh Nando's board |
 | RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna | 2.2 | 170 | spec | under the FC, antenna along the floor |
 | HGLRC M100 Mini GPS (M10), for return-to-launch | 2.6 | 122 | spec | under the hatch cover, sky up |
-| Electronics bay (CAD, LW-PLA) | 7.3 | 158 | est |  |
+| Electronics bay (CAD, LW-PLA) | 9.5 | 158 | est | rails for FC + O4 tray, RX cradle, antenna clips |
+| O4 tray + angle sensor mount (CAD) | 1.4 | 260 | est |  |
 | Wing section (CAD, LW-PLA) | 10.2 | 253 | est | 20 mm disc holes, moves with the wing |
 | Spacer rings 10+10+20 mm (CAD, LW-PLA) | 7.8 | 214 | est | front/back split sets the wing x |
-| Tail + plug-in socket (CAD, LW-PLA) | 14.6 | 360 | est |  |
+| Tail + plug-in socket (CAD, LW-PLA) | 14.7 | 359 | est |  |
 | Motor plate, 1.5 mm CF | 2.0 | 399 | est |  |
 | Wiring, connectors, screws | 12.0 | 200 | guess |  |
 | Motor angle sensor board | 2.0 | 392 | guess |  |
@@ -86,7 +87,7 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 | Wing spars x2 + pivot half-shafts x2, CF tube 4x2 mm | 3.1 | 251 | est | spar to 35% semi-span (the airfoil core carries the rest) + 20 mm half-shafts, 14.6 g/m |
 | Wing cores x2 (4.4 dm²), NACA 3409, hot-wire EPS core | 6.9 | 260 | est | EPS 20 kg/m³ (CAD volume) + 2 g LE tape/glue |
 | V-tail panels + plug-in mount | 5.6 | 337 | est |  |
-| **Total** | **230.5** | **CG 246** | | |
+| **Total** | **234.5** | **CG 246** | | |
 
 ### B: straight wing, V-tail off (fin only)
 
@@ -96,15 +97,16 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 | DJI O4 Air Unit transmission module 30x30x6, above the FC | 5.1 | 178 | spec |  |
 | O4 antenna 80 mm, out of the top behind the wing | 0.8 | 305 | spec |  |
 | Nose (CAD, LW-PLA) | 9.4 | 36 | est |  |
-| Battery 3S 300 mAh LiPo + leads | 26.0 | 58 | est | slides to trim CG |
-| Battery bay + hatch (CAD, LW-PLA) | 10.3 | 118 | est |  |
+| Battery 3S 300 mAh LiPo + leads | 26.0 | 66 | est | slides to trim CG |
+| Battery bay + hatch (CAD, LW-PLA) | 10.6 | 118 | est |  |
 | FC + FOC ESC board 40x40 | 12.0 | 180 | guess | weigh Nando's board |
 | RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna | 2.2 | 170 | spec | under the FC, antenna along the floor |
 | HGLRC M100 Mini GPS (M10), for return-to-launch | 2.6 | 122 | spec | under the hatch cover, sky up |
-| Electronics bay (CAD, LW-PLA) | 7.3 | 158 | est |  |
+| Electronics bay (CAD, LW-PLA) | 9.5 | 158 | est | rails for FC + O4 tray, RX cradle, antenna clips |
+| O4 tray + angle sensor mount (CAD) | 1.4 | 260 | est |  |
 | Wing section (CAD, LW-PLA) | 10.2 | 253 | est | 20 mm disc holes, moves with the wing |
 | Spacer rings 10+10+20 mm (CAD, LW-PLA) | 7.8 | 214 | est | front/back split sets the wing x |
-| Tail + plug-in socket (CAD, LW-PLA) | 14.6 | 360 | est |  |
+| Tail + plug-in socket (CAD, LW-PLA) | 14.7 | 359 | est |  |
 | Motor plate, 1.5 mm CF | 2.0 | 399 | est |  |
 | Wiring, connectors, screws | 12.0 | 200 | guess |  |
 | Motor angle sensor board | 2.0 | 392 | guess |  |
@@ -118,7 +120,7 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 | Wing spars x2 + pivot half-shafts x2, CF tube 4x2 mm | 3.1 | 251 | est | spar to 35% semi-span (the airfoil core carries the rest) + 20 mm half-shafts, 14.6 g/m |
 | Wing cores x2 (4.4 dm²), 9% reflex (Cm0 +0.02), hot-wire EPS core | 6.9 | 260 | est | EPS 20 kg/m³ (CAD volume) + 2 g LE tape/glue |
 | Fin + plug-in mount | 3.5 | 340 | est |  |
-| **Total** | **228.3** | **CG 242** | | |
+| **Total** | **232.3** | **CG 242** | | |
 
 Still guesses in every table: board, wiring, sensor, prop (32 g). Weigh them and the 3505 first: with the 3505 the margin is single-digit grams.
 

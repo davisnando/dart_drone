@@ -55,6 +55,7 @@ VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 80.0, 55.0, 120.0, 35.0
 FIN_ROOT_C, FIN_TIP_C, FIN_H = 80.0, 50.0, 85.0
 FOAM_SLOT = 3.4
 PLUG_SCREW_X = (PLUG_X0 + 15, PLUG_X0 + PLUG_L - 25)
+ANT_X = EXT_END + 8.0   # O4 antenna exit on top of the tail section
 
 # camera: DJI O4 Air Unit camera module 13.44 x 12.36 x 16.50 mm [spec]
 CAM_W, CAM_H, CAM_D = 13.6, 12.6, 16.5
@@ -69,6 +70,7 @@ PACK_L, PACK_W, PACK_H = 50.0, 31.0, 17.0   # bay sized for a 4S 450 too
 
 # board: 40x40 FC/ESC, 1.6 mm PCB, mounted lengthwise on the centre plane
 PCB_W, PCB_T = 40.0, 1.6
+TRAY_Z, TRAY_T = 4.8, 1.2   # O4 tray slot above the FC (module bottom at TRAY_Z + TRAY_T/2)
 RAIL_SLOT = PCB_T + 0.3
 
 # motor: 3505 (35 mm stator, 5 mm stack) [Nando's choice]. Bell ~42 mm OD [est],
@@ -154,13 +156,27 @@ def battery_bay():
 
 def electronics_bay():
     b = tube(BATT_END, ELEC_END)
-    # board rails on the centre plane (z=0) at y = +-20
+    # board rails at y = +-20: lower slot holds the FC/ESC on the centre plane (z = 0), upper slot the
+    # O4 tray (TRAY_Z). Both slide in from the front before the battery bay goes on.
+    xm, Lr = (BATT_END + ELEC_END) / 2, ELEC_END - BATT_END - 2 * COUPLER_L
     for s in (1, -1):
-        rail = cq.Workplane("XY").box(ELEC_END - BATT_END - 2 * COUPLER_L, 3.0, 5.0).translate(
-            ((BATT_END + ELEC_END) / 2, s * (ID / 2 - 1.0), 0))
-        slot = cq.Workplane("XY").box(ELEC_END - BATT_END, 4.0, RAIL_SLOT).translate(
-            ((BATT_END + ELEC_END) / 2, s * (PCB_W / 2 + 0.6), 0))
-        b = b.union(rail.cut(slot))
+        rail = cq.Workplane("XY").box(Lr, 3.5, 15.0).translate((xm, s * (ID / 2 - 1.2), 3.0))
+        rail = rail.intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
+        for z, t in ((0.0, RAIL_SLOT), (TRAY_Z, TRAY_T + 0.3)):
+            rail = rail.cut(cq.Workplane("XY").box(ELEC_END - BATT_END, 4.0, t).translate((xm, s * (PCB_W / 2 + 0.6), z)))
+        b = b.union(rail)
+    # receiver cradle under the FC: post from the floor with a 13.4 x 11.4 pocket, RX held by a dab of glue
+    rx_x = xm + 8
+    post = cq.Workplane("XY").box(16, 14, 16).translate((rx_x, 0, -ID / 2 + 8)).intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
+    post = post.cut(cq.Workplane("XY").box(13.4, 11.4, 3.5).translate((rx_x, 0, -ID / 2 + 16 - 1.5)))
+    post = post.cut(cq.Workplane("XY").box(4, 20, 12).translate((rx_x, 0, -ID / 2 + 6)))     # lighten
+    b = b.union(post)
+    # ELRS antenna clips along the floor (2 hooks), zip-tie bar at the rear for the motor/servo bundle
+    for x in (BATT_END + COUPLER_L + 4, ELEC_END - COUPLER_L - 4):
+        hook = cq.Workplane("XY").box(3, 6, 4).translate((x, 9, -ID / 2 + 2.5)).intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
+        b = b.union(hook.cut(cq.Workplane("XY").box(4, 2, 1.8).translate((x, 9, -ID / 2 + 2.4))))
+    bar = cq.Workplane("XY").box(3, 10, 3).translate((ELEC_END - COUPLER_L - 3, 0, ID / 2 - 2.5)).intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
+    b = b.union(bar.cut(cq.Workplane("XY").box(4, 4, 1.4).translate((ELEC_END - COUPLER_L - 3, 0, ID / 2 - 3))))
     b = b.cut(screw_holes(BATT_END + COUPLER_L / 2))
     # cooling / access slots for the ESC
     for x in (BATT_END + 20, BATT_END + 32):
@@ -205,6 +221,11 @@ def tail():
     for x in PLUG_SCREW_X:
         boss = cq.Workplane("XY").box(8, 8, 6).translate((x, 0, ID / 2 - 2)).intersect(tube(EXT_END, TAIL_END, ID + 0.5, 0.01))
         t = t.union(boss).cut(cq.Workplane("XY").circle(M2_TAP / 2).extrude(OD).translate((x, 0, 0)))
+    # O4 antenna exit: 3.2 mm hole through a boss on top, ahead of the tail plug-in; antenna glued in a
+    # short heat-shrink sleeve so it can flex on landing
+    xa = ANT_X
+    t = t.union(cq.Workplane("XY").circle(3.5).extrude(4).translate((xa, 0, ID / 2 - 3.5)).intersect(tube(EXT_END, TAIL_END, OD, 0.01)))
+    t = t.cut(cq.Workplane("XY").circle(1.6).extrude(OD).translate((xa, 0, 0)))
     return t
 
 
@@ -463,7 +484,38 @@ def hatch_cover():
     # lip that sits inside the hatch opening
     lip = (tube(0, PACK_L - 10 - 0.6, ID, ID - 2.0).translate(((NOSE_END + BATT_END) / 2 - (PACK_L - 10 - 0.6) / 2, 0, 0))
            .intersect(cq.Workplane("XY").box(PACK_L - 10 - 0.6, 26 - 0.6, OD).translate(((NOSE_END + BATT_END) / 2, 0, OD / 2))))
-    return c.union(lip)
+    # GPS pocket on the underside of the cover (antenna faces the sky through 1 mm of LW-PLA)
+    xg = (NOSE_END + BATT_END) / 2
+    zt = math.sqrt((ID / 2) ** 2 - 9 ** 2) - 0.5
+    rim = cq.Workplane("XY").box(18.4, 18.4, 3.5).translate((xg, 0, zt - 1.75))
+    rim = rim.cut(cq.Workplane("XY").box(15.4, 15.4, 4).translate((xg, 0, zt - 2)))
+    rim = rim.cut(cq.Workplane("XY").box(20, 4, 2).translate((xg, 0, zt - 3.2)))   # cable exit
+    return c.union(lip).union(rim)
+
+
+def vtx_tray():
+    """O4 transmission module tray: slides into the upper rail slots above the FC. Module sits on it with
+    double-sided foam tape; open centre for air, cable slot at the front."""
+    L = 34.0
+    xm = (BATT_END + ELEC_END) / 2
+    t = cq.Workplane("XY").box(L, PCB_W + 0.6, TRAY_T).translate((xm, 0, TRAY_Z))
+    t = t.cut(cq.Workplane("XY").box(L - 8, PCB_W - 12, TRAY_T + 1).translate((xm, 0, TRAY_Z)))
+    t = t.union(cq.Workplane("XY").box(2, 32, 3).translate((xm - L / 2 + 1, 0, TRAY_Z + 1.5)))   # front stop
+    return t
+
+
+def sensor_mount():
+    """Angle sensor board mount: ring glued inside the tail cone just ahead of the motor plate, two M2 standoffs
+    on a 16 mm pattern [guess: set from Nando's sensor board]. Magnet on the motor shaft end faces the sensor."""
+    x0 = TAIL_END - MOUNT_T - 12
+    r_in = MOTOR_BELL_D / 2 - WALL - 1.5
+    ring = cq.Workplane("YZ").workplane(offset=x0).circle(r_in).circle(r_in - 2.5).extrude(2.0)
+    for dy in (-8, 8):   # standoffs left/right, so the motor and sensor cables pass over the top
+        so = cq.Workplane("YZ").workplane(offset=x0).center(dy, 0).circle(2.4).circle(M2_TAP / 2).extrude(6)
+        arm = cq.Workplane("XY").box(2, abs(r_in - 8) + 1, 4).translate((x0 + 1, math.copysign((r_in + 8) / 2, dy), 0))
+        ring = ring.union(so).union(arm)
+    ring = ring.cut(cq.Workplane("XY").box(10, 10, 8).translate((x0, 0, r_in - 2)))   # cable notch at the top
+    return ring
 
 
 PARTS = {
@@ -476,6 +528,8 @@ PARTS = {
     "spacer_20": (lambda: spacer(20.0), LWPLA, 1),
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
     "pivot_frame": (pivot_frame, PLA_SMALL, 1),
+    "vtx_tray": (vtx_tray, PLA_SMALL, 1),
+    "sensor_mount": (sensor_mount, PLA_SMALL, 1),
     "wing_root_hub": (wing_root_hub, PLA, 2),           # thin shell + screw towers; CG in the part's own frame
     "wing_root_hub_reflex": (lambda: wing_root_hub("B"), PLA, 2),   # V-tail off (B) wing
     "wing_core": (wing_core, EPS, 2),                   # hot-wire foam, part's own frame
