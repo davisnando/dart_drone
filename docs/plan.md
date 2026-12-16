@@ -1,34 +1,17 @@
-# Build plan
+# Build plan (v2: hand-launched camera plane)
 
-Agreed with Nando on 2026-12-16. Requirements live in `docs/requirements.md`; sizing lives in `sizing/`.
+Scope: hobby camera plane only. No payload release, no target homing, no impact guidance.
 
-Scope: hobby camera platform only. No payload release, no target homing, no impact guidance.
-
-## 1. Sizing and feasibility (in progress)
-- Mass, CG and power budget: `sizing/budget.py` -> `sizing/BUDGET.md`. Update it with every design change.
-- Prop size and battery choice, flight time estimate.
-- Roll: motor torque vs front-fin authority at different airspeeds.
-- Fit check: 40x40 board and battery in a ~46 mm OD body.
-- Rules: Norway / EASA open A1, sub-250 g, operator registration (camera).
-- Ends in a go/no-go and a list of what to weigh or measure first.
-
-## 2. Non-folding test airframe
-- Printed body with the final outer shape; fixed fins and fixed (non-folding) prop.
-- Firmware: adapt the single-propeller ArduPilot fork to this layout
-  (pitch/yaw from prop cyclic, roll from the two front fins).
-- Bench: thrust stand (thrust, power, cyclic authority), fins, arming interlock, failsafe. Prop guarded.
-
-## 3. Tethered tests, then free flight
-- Tethered tests and tuning, then free flight over an open grass field.
-- Onboard recording first; digital FPV once it flies reliably.
-
-## 4. Folding parts and the tube
-- Folding hinged prop and folding fins.
-- ~35 cm tube with a low-pressure compressed-air launcher.
-- Interlock: remove-before-flight pin, tube-exit switch, ~0.3 s delayed spin-up; motor only starts clear of the tube.
-- Staged launch tests.
+1. **Requirements**: `docs/requirements.md`.
+2. **Sizing**: `sizing/budget.py` → `sizing/BUDGET.md`. Wing, tail, stability, glide, power, mass/CG. Update with every change.
+3. **CAD**: `cad/airframe.py` (printed body parts → `cad/stl/`), foam templates in `cad/templates/`, layout drawing `cad/plane_v2.png`.
+4. **Bench**: `docs/bench_test.md`. Weigh everything, CG, servo throws, thrust stand, prop cyclic, failsafe with prop off.
+5. **SITL**: ArduPlane SITL for the launch and the whole failsafe chain (`docs/failsafe.md`).
+6. **Unpowered hand glides** over long grass: CG and trim check, then the glide-down failsafe with the motor off.
+7. **Powered flights**: line of sight first, onboard recording; then digital FPV with an observer.
 
 ## Safety, all phases
-- Prop guarded on the bench and tethered; nobody in the launch line.
-- Link loss: motor cut (see requirements; drop energy numbers in `sizing/BUDGET.md`).
-- Fly only where the open category allows: VLOS, max 120 m, not over assemblies of people. FPV needs an observer.
+- Prop guard on the bench (`cad/stl/guard.stl`), never in flight.
+- Motor starts only after the throw is detected (0.2 s delay), so the prop is clear of the hand. Wear glasses.
+- Failsafe: circle → RTL → motor-off glide-down. Geofence 300 m / 120 m.
+- Fly only where the open category allows: VLOS, max 120 m, not over people.

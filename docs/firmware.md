@@ -1,28 +1,34 @@
-# Firmware changes for the dart layout
+# Firmware for the winged layout
 
-Base: Nando's ArduPilot fork derived from jyjblrd/single-propeller-drone (monocopter).
-This is a design spec; check each point against the fork's code before implementing.
+Base changes from the monocopter fork (ArduCopter-derived) to **ArduPlane**: a winged aircraft needs ArduPlane's
+airspeed/energy control (TECS), launch detection, RTL and glide failsafes. Port the swashplateless output from
+Nando's fork (derived from jyjblrd/single-propeller-drone) into ArduPlane as a custom output.
+This is a design spec; check each point against the code before implementing.
 
 ## Actuators
-| Axis | Low speed (< ~20 m/s) | High speed |
+| Axis | Main control | Extra under power |
 |---|---|---|
-| Pitch (body) | prop cyclic (torque modulation) | prop cyclic + common fin deflection (canard) |
-| Yaw (body) | prop cyclic | prop cyclic |
-| Roll (about body axis) | not controlled; body spins | differential fin deflection |
-| Thrust | mean motor torque | mean motor torque |
+| Roll | wing panels differential (flaperon "aileron" part) | none needed: panels beat motor torque 10x+ |
+| Pitch | elevator on both V-tail panels (one servo) | prop cyclic (strong only at launch thrust) |
+| Yaw | fixed fin area (passive), coordinated by roll | prop cyclic |
+| Lift / speed | wing panels together (flaperon "flap" part) for launch and landing | |
+| Thrust | mean motor torque | |
 
-- Fins: two servos on two PWM outputs. Mixer: `fin_L = pitch_canard + roll`, `fin_R = pitch_canard - roll`, limited to ±15° (stall).
-- Gain-schedule fin gains with airspeed squared (estimate airspeed from GPS/EKF, or from thrust and attitude).
-- The cyclic phase must stay referenced to the airframe's attitude while the body spins: the monocopter code already does this from the motor angle sensor plus body attitude.
+- Wing panels: ArduPlane flaperons (`SERVOn_FUNCTION` Flaperon left/right). Each panel is all-moving on its own
+  spar, so limit the panels to ±10° total (aileron + flap) to stay below the stall.
+- Elevator: `SERVOn_FUNCTION` Elevator, one servo, pushrods to both V-tail elevators.
+- Prop cyclic: take ArduPlane's rudder output (yaw) and a share of the elevator output (pitch), and send them to the
+  FOC ESC as cyclic amplitude/phase, as the monocopter fork does. Cyclic phase is referenced to the body; the body no
+  longer spins, so the gyro saturation problem of the dart is gone.
+- Gain-schedule cyclic with thrust (it scales with thrust) and fade it out below ~20% throttle.
 
-## Must resolve before tethered flight: gyro range while spinning
-- Motor reaction torque ~0.022 N·m on a body with ~4e-5 kg·m² roll inertia: with nothing resisting, it passes 5.5 rev/s (2000 °/s, the usual gyro limit) in about 60 ms.
-- At zero airspeed the 40x40 fins can only slow the spin to roughly 50 rev/s (fins as paddles), far past any MEMS gyro range.
-- A saturated gyro means the attitude estimate is lost, so the cyclic cannot be phased correctly.
-- Options to evaluate on the bench: (a) an IMU with ±4000 °/s range, still too low for steady spin but buys time during launch; (b) a launch that is fast enough for the fins to hold roll right away; (c) estimate the spin from the motor angle sensor and ESC current instead of the gyro; (d) add counter-torque at low speed (rejected so far in requirements).
-- The bench spin test (see `docs/bench_test.md`, test 4) measures the real spin rate before any flight.
+## Launch (hand throw)
+- Arm on the ground, motor stays stopped. `TKOFF_THR_MINACC` ~15 m/s² (throw detection), `TKOFF_THR_DELAY` 2 (0.2 s):
+  the motor only starts after the plane has left the hand and the prop has moved away from it.
+- Takeoff climb ~15° pitch, full throttle until 20 m, prop cyclic helps hold attitude at low speed.
 
-## Safety logic
-- Arming only with the remove-before-flight pin out and the tube-exit switch released; ~0.3 s delayed spin-up.
-- Link loss: immediate motor cut (requirements).
-- Bench mode: motor and servos disabled unless a bench flag is set from the GCS.
+## Failsafe
+See `docs/failsafe.md`: circle, RTL, then motor-off glide-down. No instant motor cut.
+
+## Bench mode
+Motor and servos disabled unless a bench flag is set from the GCS.

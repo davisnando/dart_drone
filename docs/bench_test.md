@@ -1,12 +1,15 @@
-# Bench test procedure: step 2
+# Bench test procedure (v2)
 
 Prop guard fitted, airframe clamped, nobody in the prop plane, battery on a fused lead.
 
-1. **Mass and CG.** Weigh every part; update `sizing/budget.py`. Balance the assembled body on a knife edge; compare with the predicted CG.
-2. **Fins.** Range ±15°, no binding, centring repeatability; servo current at stall.
-3. **Interlock and failsafe.** Pin in: no arming. Pin out, tube switch held: no arming. Release: motor starts after ~0.3 s. Switch off the transmitter: motor stops at once.
-4. **Spin test (critical).** Hang the body nose-up from a swivel on a string, guard fitted. Ramp the throttle to hover thrust in small steps. Log gyro rate, motor angle and current. Record how fast the body spins and whether the gyro saturates.
-5. **Thrust stand.** Mount on a load cell. Log thrust, current and rpm vs throttle. Compare with `sizing/BUDGET.md` (hover thrust ~2.5 N for a 250 g airframe).
-6. **Cyclic authority.** On a 2-axis gimbal or a tether, command pitch/yaw cyclic; measure the side force or moment vs command.
+1. **Mass and CG.** Weigh every part; enter it in `sizing/budget.py`. Balance the plane on the wing spars' line: the CG
+   must sit where `sizing/BUDGET.md` says (a few mm behind the pivot line). Slide the battery to trim.
+2. **Wing panels.** ±10° range each, no play in the spar bushings, servo holds the panel against a hand push, centring repeatability.
+3. **Elevator.** ±15°, both sides move together and equally.
+4. **Thrust stand.** Thrust, current and rpm vs throttle. Need ≥ 1.2 N static for the throw; cruise needs ~0.4 N.
+5. **Prop cyclic.** Side force vs command at launch thrust.
+6. **Failsafe, prop off.** Transmitter off: circle → RTL → glide-down transitions (with GPS fix outside, or in HIL);
+   motor stops and parks horizontal; motor does not restart until the link is back.
+7. **Launch detection.** Armed, shake gently: motor stays off. Simulated throw: motor starts after 0.2 s.
 
-Go to tethered tests (step 3) only once 3, 4 and 5 pass.
+Then SITL, then unpowered hand glides.

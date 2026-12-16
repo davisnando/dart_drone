@@ -1,28 +1,26 @@
-# Tube drone requirements (agreed 2026-12-16, Nando)
+# Requirements v2: hand-launched camera plane (2026-12-16, Nando)
+
+Supersedes the wingless tube-launched dart (v1). Reason for the change: a tube launch, fold-out surfaces, a heavier
+body and a motor cut on link loss together put the dart too close to a loitering munition, so that design is stopped.
+v2 is a conventional small camera plane.
+
+## Hard boundaries (what keeps it a camera plane)
+- Real wings that carry the aircraft and let it glide at normal model speeds (stall ~7 m/s, glide ~8:1).
+- Link loss → circle, return to launch, then motor-off glide-down. Never an instant motor cut.
+- Hand launch only. No tube, no folding parts, no companion computer.
+- All-up mass under 250 g. Camera platform only: no payload release, no target homing or impact guidance.
 
 ## Airframe
-- Wingless dart. Tube ~35 cm long, ~50 mm ID; body ~46 mm OD.
-- Existing 40x40 FC/ESC (STM32F405, 2S-4S, ~30 A) mounted lengthwise; motor angle sensor board at motor.
-- All-up mass < 250 g (Norway, EASA open A1; operator registration needed because of camera; 120 m max).
+- Same 46 mm body as the dart (nose camera, battery bay, 40x40 FC/ESC lengthwise), plus:
+- Two **all-moving wing panels** on a rotating axis (Nando 2026-12-16): each panel pivots on its own carbon spar at
+  25% chord, driven by its own servo. Span 760 mm, 8.6 dm², 3 mm Depron. Roll + lift control.
+- Wings sit at the CG (not at the nose): a wing at the front with no tail cannot glide with the motor off.
+- Fixed V-tail ahead of the prop for passive stability; elevators on one servo (pending Nando's choice).
+- Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw help under power.
 
-## Propulsion and control
-- One folding swashplateless pusher prop at the rear; carries the full weight in all flight (thrust-borne).
-- Prop cyclic: pitch/yaw. Two all-moving front fins, ~40x40 mm each: roll. Sizing: they hold roll against prop torque (~0.022 N·m, 5" prop) only above ~20 m/s; below that the body spins fast (many rev/s) and video spins (accepted by Nando, 2026-12-16).
-- No rear fins/vanes: accepted that the body rolls/spins at low speed and that the airframe is aerodynamically unstable (prop cyclic must actively stabilise, rocket-TVC style).
-- Hover: nice-to-have only.
-- Flight time: as long as possible (expect a few minutes; thrust-borne).
+## Rules
+- Norway / EASA open A1 sub-250 g: operator registration (camera), max 120 m, VLOS (FPV needs an observer).
 
-## Launch
-- Compressed-air tube, gentle exit. Rated tank, regulator, relief valve, gauge; low pressure; no PVC.
-- Interlock: remove-before-flight pin cutting motor power + tube-wall switch; FC arms only after exit; ~0.3 s delayed spin-up.
-- After exit: vectored-thrust climb, then pitch over to forward flight.
-
-## Landing and failsafe
-- Landing: motor cut low (~2 m) over grass; prop folds on stop. Nose, camera mount and fins must survive repeated ~2 m drops (~0.5 J est.).
-- Link loss: cut motor immediately. No altitude limit beyond the legal 120 m ceiling (Nando's decision). Accepted risk: a failsafe drop from height hits much harder than a normal ~2 m landing, so fly over empty ground. Sizing: end-first impact ~23 m/s / 62 J from 30 m, ~43 m/s / 200 J from 120 m; re-confirmed by Nando 2026-12-16 with these numbers.
-
-## Video
-- Recording only for bench/tethered; digital FPV later. Camera/FPV and battery chosen in sizing.
-
-## Rejected alternatives (for context)
-- Pop-out wings (swing wing), tail-sitter, rear wash vanes, spring launcher, parachute, controlled-descent failsafe.
+## Rejected / superseded
+- Wingless dart, tube and compressed-air launcher, fold-out fins, motor cut on link loss, dropping the 250 g limit,
+  companion computer.
