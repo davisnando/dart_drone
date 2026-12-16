@@ -18,6 +18,7 @@ Source labels: **spec** = datasheet, **est** = estimated from similar parts, **g
 | GPS M10 mini | 5.0 | 205 | est | optional; useful for logging and position hold |
 | Nose + servo cradle (CAD, PLA) | 23.2 | 45 | est | cad/mass_report.md |
 | Battery bay (CAD, LW-PLA) | 11.0 | 120 | est | cad/mass_report.md |
+| Battery hatch cover (CAD, LW-PLA) | 2.6 | 115 | est | cad/mass_report.md |
 | Electronics bay (CAD, LW-PLA) | 10.7 | 203 | est | cad/mass_report.md |
 | Tail + motor mount (CAD, PLA) | 17.3 | 281 | est | cad/mass_report.md |
 | Wiring, connectors, screws | 10.0 | 170 | guess |  |
@@ -25,24 +26,24 @@ Source labels: **spec** = datasheet, **est** = estimated from similar parts, **g
 | Motor 3505 (pancake, bell ~42 mm) | 45.0 | 308 | est | Nando: 3505; mass and KV TBC from the chosen model |
 | Folding hinged prop 5in + hub | 6.0 | 328 | guess | blade hinge doubles as swashplateless hinge |
 | Prop guard ring (test phases) | 8.1 | 320 | est | CAD; removed for tube flights |
-| **Total** | **234.0** | **CG 176** | | |
+| **Total** | **236.6** | **CG 176** | | |
 
-- Margin to 250 g: **16.0 g** (6%). Without the test prop guard: 24.1 g.
+- Margin to 250 g: **13.4 g** (5%). Without the test prop guard: 21.5 g.
 - 30 g of the total is still a guess. Weigh the board and the first printed body first.
 - CG at 176 mm of a 330 mm body. Thrust-vector lever arm (CG to prop): **154 mm**. A long arm gives the prop cyclic more pitch/yaw authority.
 
 ## Hover / thrust-borne power vs prop size
 
-No wings, so the prop carries the full weight (2.30 N) all flight; forward flight costs about the same as hover (body drag at 15 m/s is ~0.1 N, small next to the weight).
+No wings, so the prop carries the full weight (2.32 N) all flight; forward flight costs about the same as hover (body drag at 15 m/s is ~0.1 N, small next to the weight).
 
 Assumptions: FM 0.55, drive efficiency 0.8, CT 0.1, body blocks the centre of the disk, 75% usable battery energy.
 
 | Prop | Elec. power (W) | rpm | Torque on body (N·m) | 2S1P 18650 Li-ion 2.8 Ah (min) | 3S 650 mAh LiPo (min) | 4S 450 mAh LiPo (min) |
 |---|---:|---:|---:|---:|---:|---:|
-| 4" | 63 | 25162 | 0.0191 | 11 | 5 | 5 |
-| 5" | 48 | 16103 | 0.0228 | 15 | 7 | 6 |
-| 6" | 39 | 11183 | 0.0268 | 18 | 8 | 8 |
-| 7" | 33 | 8216 | 0.0309 | 22 | 10 | 9 |
+| 4" | 64 | 25301 | 0.0193 | 11 | 5 | 5 |
+| 5" | 49 | 16193 | 0.0231 | 15 | 7 | 6 |
+| 6" | 40 | 11245 | 0.0271 | 18 | 8 | 8 |
+| 7" | 34 | 8262 | 0.0312 | 21 | 10 | 9 |
 
 Takeaways: the biggest folding prop that fits is worth it. A 2S Li-ion pack would give the longest time but is ~40 g heavier, which the 3505 motor no longer leaves room for. These hover times are optimistic: add climbs, control activity and cold, and plan on roughly 60-70% of them until measured on the thrust stand.
 
@@ -54,8 +55,8 @@ Airspeed at which two fins at full differential deflection cancel that torque:
 
 | Fin size (span x chord) | Roll-lock speed |
 |---|---:|
-| 25 x 25 mm | 36 m/s (129 km/h) |
-| 40 x 40 mm | 20 m/s (73 km/h) |
+| 25 x 25 mm | 36 m/s (130 km/h) |
+| 40 x 40 mm | 20 m/s (74 km/h) |
 | 50 x 40 mm | 17 m/s (62 km/h) |
 | 60 x 50 mm | 13 m/s (48 km/h) |
 
@@ -73,9 +74,9 @@ With no altitude limit the drone can free-fall from up to 120 m. Impact estimate
 | Height | Falls nose/tail first (Cd 0.5, frontal) | Falls tumbling (Cd 1.0, side) |
 |---|---:|---:|
 | 2 m | 6 m/s, 5 J | 6 m/s, 4 J |
-| 10 m | 14 m/s, 22 J | 12 m/s, 16 J |
-| 30 m | 23 m/s, 65 J | 15 m/s, 26 J |
-| 60 m | 32 m/s, 121 J | 16 m/s, 29 J |
-| 120 m | 43 m/s, 215 J | 16 m/s, 29 J |
+| 10 m | 14 m/s, 23 J | 12 m/s, 16 J |
+| 30 m | 23 m/s, 65 J | 15 m/s, 27 J |
+| 60 m | 32 m/s, 123 J | 16 m/s, 29 J |
+| 120 m | 43 m/s, 218 J | 16 m/s, 30 J |
 
 A slim dart keeps accelerating where a quadcopter would tumble slowly. Above a few tens of metres an immediate motor cut gives an impact of tens to hundreds of joules, enough to hurt someone. Flagged to requirements.

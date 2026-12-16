@@ -217,12 +217,45 @@ def fin():
     return f
 
 
+def hatch_cover():
+    """Battery hatch cover: curved strip matching the body, held by the battery strap."""
+    L = PACK_L - 10 + 6
+    shell = tube(0, L, OD, ID).translate(((NOSE_END + BATT_END) / 2 - L / 2, 0, 0))
+    window = cq.Workplane("XY").box(L, 26 + 6, OD).translate(((NOSE_END + BATT_END) / 2, 0, OD / 2))
+    c = shell.intersect(window)
+    # lip that sits inside the hatch opening
+    lip = (tube(0, PACK_L - 10 - 0.6, ID, ID - 2.0).translate(((NOSE_END + BATT_END) / 2 - (PACK_L - 10 - 0.6) / 2, 0, 0))
+           .intersect(cq.Workplane("XY").box(PACK_L - 10 - 0.6, 26 - 0.6, OD).translate(((NOSE_END + BATT_END) / 2, 0, OD / 2))))
+    return c.union(lip)
+
+
+def tether_collar():
+    """Clamp collar for bench spin test and tethered flight: slides over the battery bay,
+    three eyes for a string bridle to a swivel. Clamp with one M3 screw."""
+    W = 12.0
+    ring = tube(0, W, OD + 6, OD + 0.4).translate((NOSE_END + 30, 0, 0))
+    for i in range(3):
+        a = math.radians(90 + i * 120)
+        r = OD / 2 + 6
+        eye = (cq.Workplane("YZ").workplane(offset=NOSE_END + 30).center(r * math.cos(a), r * math.sin(a))
+               .circle(4.5).circle(2.0).extrude(W))
+        ring = ring.union(eye)
+    # split + clamp ears
+    ring = ring.cut(cq.Workplane("XY").box(W + 2, 1.5, 10).translate((NOSE_END + 30 + W / 2, 0, -(OD / 2 + 2))))
+    ears = cq.Workplane("XY").box(W, 10, 8).translate((NOSE_END + 30 + W / 2, 0, -(OD / 2 + 6)))
+    ears = ears.cut(cq.Workplane("XY").box(W + 2, 1.5, 10).translate((NOSE_END + 30 + W / 2, 0, -(OD / 2 + 6))))
+    ears = ears.cut(cq.Workplane("XZ").center(NOSE_END + 30 + W / 2, -(OD / 2 + 6)).circle(1.6).extrude(10, both=True))
+    return ring.union(ears)
+
+
 PARTS = {
     "nose": (nose, (0 + NOSE_END) / 2 * 0.7, PLA),
     "battery_bay": (battery_bay, (NOSE_END + BATT_END) / 2, LWPLA),
     "electronics_bay": (electronics_bay, (BATT_END + ELEC_END) / 2, LWPLA),
     "tail": (tail, (ELEC_END + TAIL_END) / 2, PLA),
     "guard": (guard, PROP_X - 10, PLA),
+    "hatch_cover": (hatch_cover, 0, LWPLA),
+    "tether_collar": (tether_collar, 0, PLA),  # test fixture, not flown free
     "fin": (fin, FIN_X, PLA),  # CG reported in the fin's own frame
 }
 

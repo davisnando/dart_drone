@@ -41,6 +41,7 @@ PARTS = [
     ("GPS M10 mini", 5.0, 205, "est", "optional; useful for logging and position hold"),
     ("Nose + servo cradle (CAD, PLA)", 23.2, 45, "est", "cad/mass_report.md"),
     ("Battery bay (CAD, LW-PLA)", 11.0, 120, "est", "cad/mass_report.md"),
+    ("Battery hatch cover (CAD, LW-PLA)", 2.6, 115, "est", "cad/mass_report.md"),
     ("Electronics bay (CAD, LW-PLA)", 10.7, 203, "est", "cad/mass_report.md"),
     ("Tail + motor mount (CAD, PLA)", 17.3, 281, "est", "cad/mass_report.md"),
     ("Wiring, connectors, screws", 10.0, 170, "guess", ""),
