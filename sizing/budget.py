@@ -34,7 +34,7 @@ PARTS = [
     ("Camera + VTX: DJI O4 Air Unit", 9.2, 15, "spec", "8.2 g, 9.2 g with lens mount; dji.com/o4-air-unit/specs"),
     ("VTX antenna", 1.0, 40, "est", ""),
     ("Fin servos x2 (micro, ~4 g)", 8.0, 55, "est", "pick a metal-gear 3.7-4.3 g digital servo"),
-    ("Fins x2 + folding hinges", 4.0, 60, "guess", "40 x 40 mm printed/CF plate fins"),
+    ("Fins x2 + folding hinges", 4.0, 60, "guess", "40 x 40 mm (decided), printed/CF plate"),
     ("Battery 2S1P 18650 Li-ion + leads", 97.0, 110, "est", "2 x ~46 g cell (e.g. 2.8-3 Ah high-drain) + 5 g leads"),
     ("FC + FOC ESC board 40x40", 12.0, 175, "guess", "weigh Nando's board"),
     ("ELRS receiver + antenna", 2.0, 200, "est", ""),
