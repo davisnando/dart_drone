@@ -19,7 +19,7 @@
 
 ## Landing and failsafe
 - Landing: motor cut low (~2 m) over grass; prop folds on stop. Nose, camera mount and fins must survive repeated ~2 m drops (~0.5 J est.).
-- Link loss: cut motor immediately. No altitude limit beyond the legal 120 m ceiling (Nando's decision). Accepted risk: a failsafe drop from height hits much harder than a normal ~2 m landing, so fly over empty ground.
+- Link loss: cut motor immediately. No altitude limit beyond the legal 120 m ceiling (Nando's decision). Accepted risk: a failsafe drop from height hits much harder than a normal ~2 m landing, so fly over empty ground. Sizing: end-first impact ~23 m/s / 62 J from 30 m, ~43 m/s / 200 J from 120 m; re-confirmed by Nando 2026-12-16 with these numbers.
 
 ## Video
 - Recording only for bench/tethered; digital FPV later. Camera/FPV and battery chosen in sizing.
