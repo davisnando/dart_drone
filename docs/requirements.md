@@ -7,7 +7,7 @@
 
 ## Propulsion and control
 - One folding swashplateless pusher prop at the rear; carries the full weight in all flight (thrust-borne).
-- Prop cyclic: pitch/yaw. Two small all-moving front fins: roll (only effective with airspeed).
+- Prop cyclic: pitch/yaw. Two all-moving front fins, ~40x40 mm each: roll. Sizing: they hold roll against prop torque (~0.022 N·m, 5" prop) only above ~20 m/s; below that the body spins fast (many rev/s) and video spins (accepted by Nando, 2026-12-16).
 - No rear fins/vanes: accepted that the body rolls/spins at low speed and that the airframe is aerodynamically unstable (prop cyclic must actively stabilise, rocket-TVC style).
 - Hover: nice-to-have only.
 - Flight time: as long as possible (expect a few minutes; thrust-borne).
