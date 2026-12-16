@@ -14,9 +14,12 @@ v2 is a conventional small camera plane.
 - Same 46 mm body as the dart (nose camera, battery bay, 40x40 FC/ESC lengthwise).
 - Two **all-moving wing halves**, each on its own carbon spar and servo, controlled independently (Nando 2026-12-16).
   Roll from the halves turned opposite ways; lift (and a little pitch) from both together.
-- **Wing x position adjustable** (Nando 2026-12-16): the wing sits on a saddle that clamps around the body and slides
-  (centre x = 165-295 mm). `sizing/BUDGET.md` gives the clamp position for each setup.
-- **Tail plugs in, V-tail on or off** (Nando 2026-12-16): the V-tail (2 x 220 mm, 4.5 dm²) or a small fin only, on the
+- **Mid-wing, servos inside** (Nando 2026-12-16 21:15): the halves sit against the body sides at centre height, with a
+  round root hub like a fin root. Spars pass through side slots into a carriage inside the body holding the bushings and
+  two servos on their sides one behind the other, linked to the spar horns by straight pushrods.
+- **Wing x position adjustable** (Nando 2026-12-16): the carriage slides along the slots (pivot x = 248-292 mm) and
+  locks with 2 M2 screws. `sizing/BUDGET.md` gives the position for each setup.
+- **Tail plugs in, V-tail on or off** (Nando 2026-12-16): the V-tail, made small (Nando 21:16): 2 x 150 mm, 2.5 dm² or a small fin only, on the
   same two-screw socket. Some vertical fin is always fitted: without it nothing holds yaw with the motor off.
 - **Straight, smaller wing** (Nando 2026-12-16 21:09, sweep dropped): 600 mm span, 120/90 mm chord, 6.3 dm², stall ~7.8 m/s.
   Floor for this design: ~5.5 dm² (stall above ~8.5 m/s makes hand launch unreliable). See `sizing/BUDGET.md` §2.
@@ -25,7 +28,7 @@ v2 is a conventional small camera plane.
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Keep the 3505 (Nando 2026-12-16). Estimated 236-242 g depending on setup. The 250 g limit stays hard: if weighed
+- Keep the 3505 (Nando 2026-12-16). Estimated 240-245 g depending on setup. The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

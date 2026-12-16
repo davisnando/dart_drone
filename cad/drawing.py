@@ -24,7 +24,7 @@ for ax, c in zip(axes, b.CONFIGS):
     ax.add_patch(plt.Rectangle((-R - 4, b.SADDLE_RANGE[0]), 2 * R + 8, b.SADDLE_RANGE[1] - b.SADDLE_RANGE[0],
                                fc="none", ec="g", ls=":", lw=1))
     xs = r["saddle"]
-    ax.add_patch(plt.Rectangle((-R - 3, xs - b.SADDLE_L / 2), 2 * R + 6, b.SADDLE_L, fc="#74c476", ec="k"))
+    ax.add_patch(plt.Rectangle((-R + 3, xs - b.SADDLE_L / 2), 2 * R - 6, b.SADDLE_L, fc="#74c476", ec="k", alpha=0.7))
     # wing halves: root LE so that the root quarter chord sits on the saddle centre
     t_le = g["t_le"]
     semi = c.span / 2
@@ -50,14 +50,14 @@ for ax, c in zip(axes, b.CONFIGS):
     ax.plot(0, r["np"], "r^", ms=7)
     ax.text(-semi + 10, r["cg"], f"CG {r['cg']:.0f}", va="center", fontsize=8)
     ax.text(-semi + 10, r["np"] + 14, f"NP {r['np']:.0f}", color="r", va="center", fontsize=8)
-    ax.text(R + 6, xs - 30, f"saddle\nx = {xs:.0f}", color="g", fontsize=8)
+    ax.text(R + 6, xs - 30, f"carriage\nx = {xs:.0f}", color="g", fontsize=8)
     ax.set_title(f"{c.name}\n{r['m']:.0f} g, {g['S']*100:.1f} dm², SM {r['sm']*100:.0f}%", fontsize=10)
     ax.set_aspect("equal")
     ax.set_xlim(-semi - 20, semi + 20)
     ax.set_ylim(500, -20)
     ax.set_xlabel("y (mm)")
 axes[0].set_ylabel("x from nose tip (mm)")
-fig.suptitle("Sliding wing saddle (green, dotted = travel) and plug-in tail; dashed = pivot axis of each wing half", fontsize=11)
+fig.suptitle("Wing carriage inside the body (green, dotted = travel) and plug-in tail; dashed = pivot axis of each wing half", fontsize=11)
 fig.tight_layout()
 out = Path(__file__).with_name("plane_v2.png")
 fig.savefig(out, dpi=120)

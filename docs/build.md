@@ -9,14 +9,14 @@ real motor and re-run `python cad/airframe.py` (CadQuery). `python cad/drawing.p
 | nose | LW-PLA | camera pocket; battery may slide into it to trim CG |
 | battery_bay, hatch_cover | LW-PLA | |
 | electronics_bay | LW-PLA | test-fit the board in the rails first |
-| tail_extension | LW-PLA | |
+| wing_section | LW-PLA | side slots for the spars, floor rails, row of M2 lock holes |
 | tail | LW-PLA | two M2 bosses on top for the plug-in tail; glue the 1.5 mm CF motor plate on the face |
-| wing_saddle | LW-PLA | press 4 brass bushings (5 x 4.1 mm) into the spar bosses; clamp M3 underneath |
+| wing_carriage | LW-PLA | press 4 brass bushings (5 x 4.1 mm) into the two towers; servos drop into the cradles on their sides |
+| wing_root_hub x2 | PLA | root rib + round pivot boss on each wing half; M2 pinch on the spar |
 | wing_root_horn x2 | PLA | clamp on the spar next to the bushing, M2 pinch screw |
 | vtail_mount / fin_mount | LW-PLA | plug-in tail, two M2 screws into the tail bosses |
 | guard | PLA | bench only (remove the tail plug-in to fit it) |
 
-Countersink the M2 coupler screws so the saddle slides over the joints.
 
 ## Foam (3 mm Depron)
 Templates in `cad/templates/`: `wing_panel_x2.dxf`, `vtail_panel_x2.dxf`, `fin_x1.dxf`.
@@ -26,10 +26,12 @@ Templates in `cad/templates/`: `wing_panel_x2.dxf`, `vtail_panel_x2.dxf`, `fin_x
 - V-tail panels and fin: bendable trim tab on the trailing edge.
 
 ## Assemble
-1. Spars through the saddle bushings, horns on, pushrods to the two wing servos in the saddle deck.
-2. FC/ESC in the rails, RX and GPS on top, antennas away from the prop. Saddle servo leads into the body through the deck hole.
+1. Servos into the carriage cradles. Slide the carriage into the wing section. Push each spar in through its side slot and
+   through both towers (left half on the front spar, right half on the rear), horn on each spar, straight 1 mm pushrods
+   from each servo arm to its horn. Root hubs on the panels, glued to the foam.
+2. FC/ESC in the rails, RX and GPS on top, antennas away from the prop.
 3. Motor on the plate, angle sensor behind it.
 4. Join the sections (slip couplers, 2x M2 countersunk per joint). Plug in the tail you are flying.
-5. Slide the saddle to the x position for the setup (`sizing/BUDGET.md` §1), clamp, then balance on the spar line and
-   fine-trim with the battery. Mark each setup's saddle position on the body.
+5. Slide the carriage to the pivot x for the setup (`sizing/BUDGET.md` §1), lock with 2 M2 from below, balance on the
+   spar line and fine-trim with the battery.
 Then `docs/bench_test.md`.

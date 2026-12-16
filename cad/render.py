@@ -25,17 +25,19 @@ cfg = next(c for c in bd.CONFIGS if c.name.startswith(SETUP))
 res = bd.solve(cfg)
 XS = res["saddle"]
 FOAM_T = 3.0
-Z_SPAR = af.OD / 2 + af.DECK_H / 2 + 2
+Z_SPAR = 0.0   # mid-wing
 
 
 def wing_panel(sgn):
     span, root, tip, le = af.WINGS["straight"]
-    y0 = af.R_ROOT if hasattr(af, "R_ROOT") else 34.0
+    y0 = af.OD / 2 + 1.5
     y1 = span / 2
     pts = [(XS - 0.25 * root, y0), (XS + 0.75 * root, y0), (XS + 0.75 * tip, y1), (XS - 0.25 * tip, y1)]
     p = cq.Workplane("XY").polyline(pts).close().extrude(FOAM_T).translate((0, 0, Z_SPAR - FOAM_T / 2))
-    spar = cq.Workplane("XZ").center(XS, Z_SPAR).circle(2.0).extrude(-(y1 * 0.6))
-    p = p.union(spar)
+    dx = -af.SPAR_DX if sgn > 0 else af.SPAR_DX
+    spar = cq.Workplane("XZ").center(XS + dx, Z_SPAR).circle(2.0).extrude(-(y1 * 0.6)).translate((0, -20, 0))
+    hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 1, 0))
+    p = p.translate((dx, 0, 0)).union(spar).union(hub)
     return p if sgn > 0 else p.mirror("XZ")
 
 
@@ -63,10 +65,10 @@ def motor_and_prop():
 
 def build():
     body = {n: fn() for n, (fn, _, _) in af.PARTS.items()
-            if n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "tail_extension", "tail")}
-    saddle = af.wing_saddle("straight").translate((XS - af.SADDLE_L / 2, 0, 0))
+            if n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "wing_section", "tail")}
+    carriage = af.wing_carriage().translate((XS - (af.SLOT_X0 + af.SLOT_X1) / 2, 0, 0))
     items = [(s, "#cfd3d6") for s in body.values()]
-    items.append((saddle, "#4caf50"))
+    items.append((carriage, "#4caf50"))
     items += [(wing_panel(1), "#5aa9e6"), (wing_panel(-1), "#5aa9e6")]
     if cfg.tail == "vtail":
         items.append((af.vtail_mount(), "#ff9f43"))
@@ -119,7 +121,7 @@ def main():
     render(items, ax1, 28, -135)
     ax2 = fig.add_axes([0.5, 0.0, 0.5, 0.92], projection="3d")
     render(items, ax2, 15, -55)
-    fig.suptitle(f"{cfg.name}: {res['m']:.0f} g, span {cfg.span:.0f} mm, wing saddle at x = {XS:.0f} mm", fontsize=12)
+    fig.suptitle(f"{cfg.name}: {res['m']:.0f} g, span {cfg.span:.0f} mm, wing pivot at x = {XS:.0f} mm", fontsize=12)
     out = HERE / f"render_{SETUP}.png"
     fig.savefig(out, dpi=130)
     print(out)
@@ -127,3 +129,43 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def detail():
+    """Cut-away of the wing section: carriage, two inline servos on their sides, horns, pushrods, spars."""
+    c0 = (af.SLOT_X0 + af.SLOT_X1) / 2
+    sec = af.wing_section().cut(cq.Workplane("XY").box(400, 200, 100).translate((270, 0, 50 + 2)))
+    items = [(sec, "#cfd3d6"), (af.wing_carriage().translate((XS - c0, 0, 0)), "#4caf50")]
+    floor_z = -af.ID / 2 + 4 + 3
+    for k, sx in enumerate((-(af.SERVO_L / 2 + af.SPAR_DX + 6), af.SERVO_L / 2 + af.SPAR_DX + 6)):
+        zc = floor_z + 2.4 + af.SERVO_W / 2
+        servo = cq.Workplane("XY").box(af.SERVO_L, af.SERVO_H - 4, af.SERVO_W).translate((XS + sx, -2, zc))
+        arm_x = XS + sx + (af.SERVO_L / 2 - 6) * (1 if k == 0 else -1)
+        arm = cq.Workplane("XY").box(3, 2, 12).translate((arm_x, af.SERVO_H / 2, zc + 4))
+        items += [(servo, "#2d3436"), (arm, "#dfe6e9")]
+        spar_x = XS + (-af.SPAR_DX if k == 0 else af.SPAR_DX)
+        horn = cq.Workplane("XY").box(3, 3, 12).translate((spar_x, af.SERVO_H / 2, -4))
+        rod = cq.Workplane("YZ").workplane(offset=min(arm_x, spar_x)).center(af.SERVO_H / 2, zc + 8).circle(0.6).extrude(abs(arm_x - spar_x))
+        items += [(horn, "#dfe6e9"), (rod, "#e17055")]
+    for sgn, dx in ((1, -af.SPAR_DX), (-1, af.SPAR_DX)):
+        y0, y1 = (-20, 120) if sgn > 0 else (-120, 20)
+        spar = cq.Workplane("XZ").workplane(offset=-y0).center(XS + dx, 0).circle(2.0).extrude(-(y1 - y0))
+        items.append((spar, "#111111"))
+        hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 1, 0))
+        items.append((hub if sgn > 0 else hub.mirror("XZ"), "#5aa9e6"))
+    fig = plt.figure(figsize=(9, 6.5))
+    ax = fig.add_axes([0, 0, 1, 0.93], projection="3d")
+    render(items, ax, 35, -120)
+    ax.set_xlim(XS - 60, XS + 60)
+    ax.set_ylim(-60, 60)
+    ax.set_zlim(-35, 25)
+    ax.set_box_aspect((120, 120, 60), zoom=1.3)
+    fig.suptitle("Wing section cut-away: carriage (green), servos on their sides one behind the other,\n"
+                 "pushrods (red) to the horns on each spar; spars leave through the side slots", fontsize=10)
+    out = HERE / "render_wing_detail.png"
+    fig.savefig(out, dpi=130)
+    print(out)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "detail":
+    detail()

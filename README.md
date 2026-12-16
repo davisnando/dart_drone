@@ -1,6 +1,6 @@
 # dart_drone → hand-launched camera plane (v2)
 
-A small hand-launched camera plane (hobby/DIY): the dart's 46 mm body with two independent all-moving wing halves on a sliding saddle (straight 600 mm wing), a plug-in tail (V-tail or fin only),
+A small hand-launched camera plane (hobby/DIY): the dart's 46 mm body with two independent all-moving wing halves mid-wing on a sliding internal carriage (straight 600 mm wing), a plug-in tail (V-tail or fin only),
 and a swashplateless pusher prop (FOC torque modulation tilts the thrust). Under 250 g. Link loss → circle, RTL, then a
 motor-off glide-down. Camera platform only.
 
