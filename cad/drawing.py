@@ -20,11 +20,16 @@ for ax, c in zip(axes, b.CONFIGS):
     r = b.solve(c)
     g = b.wing_geom(c)
     ax.add_patch(plt.Rectangle((-R, 0), 2 * R, b.TAIL_END, fc="#d9d9d9", ec="k"))
-    # saddle travel
-    ax.add_patch(plt.Rectangle((-R - 4, b.SADDLE_RANGE[0]), 2 * R + 8, b.SADDLE_RANGE[1] - b.SADDLE_RANGE[0],
-                               fc="none", ec="g", ls=":", lw=1))
-    xs = r["saddle"]
+    # pivot positions reachable with the spacer rings (10 mm steps)
+    for xp in b.PIVOT_STEPS:
+        ax.plot([-R - 4, R + 4], [xp, xp], "g:", lw=0.8)
+    xs = r["x_ac"]
     ax.add_patch(plt.Rectangle((-R + 3, xs - b.SADDLE_L / 2), 2 * R - 6, b.SADDLE_L, fc="#74c476", ec="k", alpha=0.7))
+    front = xs - b.SADDLE_RANGE[0]
+    if front > 0:
+        ax.add_patch(plt.Rectangle((-R + 3, b.ELEC_END), 2 * R - 6, front, fc="#bdbdbd", ec="k", hatch="//"))
+    if b.SPACER_TOTAL - front > 0:
+        ax.add_patch(plt.Rectangle((-R + 3, xs + b.SADDLE_L / 2), 2 * R - 6, b.SPACER_TOTAL - front, fc="#bdbdbd", ec="k", hatch="//"))
     # wing halves: root LE so that the root quarter chord sits on the saddle centre
     t_le = g["t_le"]
     semi = c.span / 2
@@ -50,14 +55,14 @@ for ax, c in zip(axes, b.CONFIGS):
     ax.plot(0, r["np"], "r^", ms=7)
     ax.text(-semi + 10, r["cg"], f"CG {r['cg']:.0f}", va="center", fontsize=8)
     ax.text(-semi + 10, r["np"] + 14, f"NP {r['np']:.0f}", color="r", va="center", fontsize=8)
-    ax.text(R + 6, xs - 30, f"carriage\nx = {xs:.0f}", color="g", fontsize=8)
+    ax.text(R + 6, xs - 30, f"wing section\npivot x = {xs:.0f}\n{front:.0f} mm spacers in front", color="g", fontsize=8)
     ax.set_title(f"{c.name}\n{r['m']:.0f} g, {g['S']*100:.1f} dm², SM {r['sm']*100:.0f}%", fontsize=10)
     ax.set_aspect("equal")
     ax.set_xlim(-semi - 20, semi + 20)
     ax.set_ylim(500, -20)
     ax.set_xlabel("y (mm)")
 axes[0].set_ylabel("x from nose tip (mm)")
-fig.suptitle("Wing carriage inside the body (green, dotted = travel) and plug-in tail; dashed = pivot axis of each wing half", fontsize=11)
+fig.suptitle("Wing section (green) between spacer rings (hatched; dotted = 10 mm pivot steps), plug-in tail; dashed = pivot axis of each wing half", fontsize=11)
 fig.tight_layout()
 out = Path(__file__).with_name("plane_v2.png")
 fig.savefig(out, dpi=120)

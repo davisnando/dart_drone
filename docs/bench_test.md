@@ -2,7 +2,7 @@
 
 Prop guard fitted, airframe clamped, nobody in the prop plane, battery on a fused lead.
 
-1. **Mass and CG, per setup.** Weigh every part; enter it in `sizing/budget.py`. Lock the wing carriage where `sizing/BUDGET.md` §1
+1. **Mass and CG, per setup.** Weigh every part; enter it in `sizing/budget.py`. Stack the spacer rings where `sizing/BUDGET.md` §1
    says for the setup, check the CG lands at the listed x, fine-trim with the battery. 
 2. **Wing panels.** ±10° range each, no play in the spar bushings, servo holds the panel against a hand push, centring repeatability.
 3. **Tail plug-in.** Swap V-tail and fin: both seat flat, two screws, no wobble. Trim tabs set equal.

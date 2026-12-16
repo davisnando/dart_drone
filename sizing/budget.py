@@ -2,8 +2,8 @@
 """Mass, CG, aero and power budget for the hand-launched camera plane.
 
 Same 46 mm body as the dart. The wing is two all-moving halves, each turning on its own
-carbon spar with its own servo; mid-wing, the spars run through side slots into a carriage
-inside the body that slides and locks (wing x position adjustable). The tail plugs in: a V-tail, or only a
+carbon spar with its own servo; mid-wing, bolted to 20 mm discs flush in the body sides;
+spacer rings set the wing x position. The tail plugs in: a V-tail, or only a
 small fin (V-tail off). The swashplateless pusher gives thrust plus pitch/yaw under power.
 
 Several setups are compared (CONFIGS). Edit the numbers, then run
@@ -22,10 +22,12 @@ MASS_LIMIT = 250     # g, EASA open A1 sub-250 g (hard limit)
 # ---------------------------------------------------------------- body (mm, x from nose tip)
 BODY_OD = 46.0
 R = BODY_OD / 2
-NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 75, 150, 220, 320, 450   # EXT_END = end of the wing section
+NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 75, 150, 205, 325, 450   # EXT_END = start of the tail section
 PROP_X = 473
-SADDLE_L = 72.0   # wing carriage length
-SADDLE_RANGE = (248.0, 292.0)  # pivot centre of the carriage can slide here (side slots 240-300)
+SADDLE_L = 80.0   # wing section length
+SPACER_TOTAL = 40.0
+SADDLE_RANGE = (245.0, 285.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
+PIVOT_STEPS = [245.0, 255.0, 265.0, 275.0, 285.0]
 BATT_RANGE = (60, BATT_END - 31)  # pack centre: from reaching into the nose to the bay rear
 BATT_DEFAULT = 112                # pack centred in its bay
 
@@ -38,7 +40,8 @@ TAIL_CLA, ETA_T = 3.0, 0.9
 CF_BODY, CF_WING = 0.009, 0.012
 CD_EXTRA_AREA = 0.0008    # camera face, antennas, stopped prop, root hubs (guess)
 ETA_PROP_CRUISE, ETA_DRIVE, USABLE, MANEUVER = 0.55, 0.80, 0.75, 1.3
-PACK_WH = 11.1 * 0.45     # 3S 450 mAh
+PACK_MAH, PACK_G = 300, 26.0   # 3S 300 mAh (recommended cut to stay under 250 g; 450 mAh pack is ~38 g)
+PACK_WH = 11.1 * PACK_MAH / 1000
 
 
 @dataclass
@@ -128,26 +131,27 @@ def parts(c: Config, x_ac, batt_x):
         ("Camera + VTX: DJI O4 Air Unit", 9.2, 15, "spec", ""),
         ("VTX antenna", 1.0, 40, "est", ""),
         ("Nose (CAD, LW-PLA)", *cadp("nose"), "est", ""),
-        ("Battery 3S 450 mAh LiPo + leads", 38.0, batt_x, "est", "slides to trim CG"),
+        (f"Battery 3S {PACK_MAH} mAh LiPo + leads", PACK_G, batt_x, "est", "slides to trim CG"),
         ("Battery bay + hatch (CAD, LW-PLA)", cadp("battery_bay")[0] + cadp("hatch_cover")[0], 118, "est", ""),
         ("FC + FOC ESC board 40x40", 12.0, 180, "guess", "weigh Nando's board"),
         ("ELRS receiver + antenna", 2.0, 205, "est", ""),
         ("GPS M10 mini (for return-to-launch)", 5.0, 210, "est", ""),
         ("Electronics bay (CAD, LW-PLA)", *cadp("electronics_bay"), "est", ""),
-        ("Wing section, slotted (CAD, LW-PLA)", *cadp("wing_section"), "est", ""),
+        ("Wing section (CAD, LW-PLA)", cadp("wing_section")[0], x_saddle, "est", "20 mm disc holes, moves with the wing"),
+        ("Spacer rings 10+10+20 mm (CAD, LW-PLA)", cadp("spacer_10")[0] + cadp("spacer_20")[0],
+         ((x_saddle - 245) * (ELEC_END + (x_saddle - 245) / 2) + (285 - x_saddle) * (x_saddle + 40 + (285 - x_saddle) / 2)) / SPACER_TOTAL, "est", "front/back split sets the wing x"),
         ("Tail + plug-in socket (CAD, LW-PLA)", *cadp("tail"), "est", ""),
         ("Motor plate, 1.5 mm CF", 2.0, TAIL_END - 1, "est", ""),
         ("Wiring, connectors, screws", 12.0, 200, "guess", ""),
         ("Motor angle sensor board", 2.0, TAIL_END - 8, "guess", ""),
         ("Motor 3505", 45.0, TAIL_END + 6, "est", "kept (Nando)"),
         ("Prop 5in, rigid hinged swashplateless hub", 6.0, PROP_X, "guess", ""),
-        ("Wing carriage, slides inside (CAD, LW-PLA) + 4 brass bushings", cadp("wing_carriage")[0] + 1.2, x_saddle, "est", "position set per setup"),
-        ("Wing root hubs x2 (CAD, PLA)", cadp("wing_root_hub")[0], x_saddle, "est", "like Nando's photo"),
-        ("Pivot drums x2 (CAD) + 4 mm steel D-plugs x2 + 2 magnets", cadp("pivot_drum")[0] + 2 * 1.4 + 2 * 0.8, x_saddle, "est", "wings plug in, body flush with wings off"),
+        ("Pivot frame (CAD) + 4 brass bushings", cadp("pivot_frame")[0] + 1.2, x_saddle, "est", "glued in the wing section"),
+        ("Pivot discs x2, 20 mm flush (CAD) + 4 M2 heat-set inserts", cadp("pivot_disc")[0] + 4 * 0.25, x_saddle, "est", ""),
+        ("Wing root hubs x2 (CAD) + 4 M2 x 12 screws", cadp("wing_root_hub")[0] + 4 * 0.35, x_saddle, "est", "Nando's rocket-fin style joint"),
         ("Servo pushrods x2, 1 mm steel", 1.0, x_saddle, "est", ""),
         ("Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides", 10.0, x_saddle, "est", ""),
-        ("Wing spar horns x2 (CAD)", cadp("wing_root_horn")[0], x_saddle, "est", ""),
-        ("Wing spars x2 + inner pivot shafts x2, CF tube 4x2 mm", (2 * (c.span / 2 - 10) / 1000 * 0.5 + 2 * 0.06) * 14.6, (x_saddle + x_ac) / 2, "est", "spar to 50% semi-span + 60 mm shafts, 14.6 g/m"),
+        ("Wing spars x2 + pivot half-shafts x2, CF tube 4x2 mm", (2 * (c.span / 2 - 10) / 1000 * 0.5 + 2 * 0.02) * 14.6, (x_saddle + x_ac) / 2, "est", "spar to 50% semi-span + 20 mm half-shafts, 14.6 g/m"),
         (f"Wing panels x2 ({panel_area_dm2:.1f} dm²), {c.airfoil}", panel_area_dm2 * 0.99 * 1.2, x_ac + 0.1 * w["mac"], "est",
          "0.99 g/dm² + 20% tape/glue"),
         ("V-tail panels + plug-in mount" if c.tail == "vtail" else "Fin + plug-in mount", t["mass"], t["x_ac"], "est", ""),
@@ -181,29 +185,24 @@ def neutral_point(c: Config, x_ac):
 
 
 def solve(c: Config):
-    """Place the wing (slide the carriage) for the target static margin with the pack centred.
-    If the carriage runs out of travel, clamp it and trim with the battery instead."""
+    """Wing x comes in 10 mm steps (spacer rings in front of / behind the wing section).
+    For each step, trim the battery for the target static margin; pick the step that leaves the
+    pack nearest the middle of its bay."""
     w = wing_geom(c)
     best = None
-    for i in range(0, 1601):
-        x_ac = 150 + i * 0.1
-        xs = saddle_x(c, x_ac)
-        if not (SADDLE_RANGE[0] <= xs <= SADDLE_RANGE[1]):
-            continue
-        m, cg = totals(parts(c, x_ac, BATT_DEFAULT))
-        np_x, _ = neutral_point(c, x_ac)
-        err = abs((np_x - cg) / w["mac"] - c.sm)
-        if best is None or err < best[0]:
-            best = (err, x_ac, BATT_DEFAULT)
-    if best[0] > 0.005:   # carriage at a limit: trim with the battery
-        x_ac = best[1]
+    for xp in PIVOT_STEPS:
+        x_ac = xp   # straight wing: pivot at 25% root chord ~ aerodynamic centre
+        b_best = None
         for j in range(0, 601):
             bx = BATT_RANGE[0] + j * (BATT_RANGE[1] - BATT_RANGE[0]) / 600
             m, cg = totals(parts(c, x_ac, bx))
             np_x, _ = neutral_point(c, x_ac)
             err = abs((np_x - cg) / w["mac"] - c.sm)
-            if err < best[0]:
-                best = (err, x_ac, bx)
+            if b_best is None or err < b_best[0]:
+                b_best = (err, bx)
+        score = b_best[0] * 100 + abs(b_best[1] - BATT_DEFAULT) / 100
+        if best is None or score < best[0]:
+            best = (score, x_ac, b_best[1])
     _, x_ac, bx = best
     rows = parts(c, x_ac, bx)
     m, cg = totals(rows)
@@ -242,7 +241,7 @@ def main():
     w_("Generated by `sizing/budget.py`. Edit the script, not this file. "
        "Source labels: **spec** = datasheet, **est** = estimate, **guess** = placeholder until weighed or tested.\n")
     w_("Layout: the dart's 46 mm body; two all-moving wing halves, each on its own carbon spar and servo; "
-       f"**mid-wing: spars through side slots into a carriage inside the body that slides** (pivot centre x = {SADDLE_RANGE[0]:.0f} to {SADDLE_RANGE[1]:.0f} mm, locked by 2 M2 screws); "
+       f"**mid-wing: each half bolts with 2 M2 screws to a 20 mm disc flush in the body side**; wing x set by spacer rings in front of/behind the wing section (pivot x = {SADDLE_RANGE[0]:.0f} to {SADDLE_RANGE[1]:.0f} mm in 10 mm steps); "
        "a **plug-in tail**: V-tail, or a small fin only (V-tail off). Swashplateless 5\" pusher. "
        "No tube, no folding parts, no companion computer, under 250 g.\n")
 
@@ -267,7 +266,7 @@ def main():
     row("Tail", lambda c, g, r: (f"V-tail 2 × {VT_SPAN:.0f} mm, {tail_geom(c)['area']*100:.1f} dm², V_h {r['vh']:.2f}"
                                   if c.tail == "vtail" else f"fin {FIN_H:.0f} mm tall, {tail_geom(c)['area']*100:.1f} dm²"))
     row("Static margin (target)", lambda c, g, r: f"{r['sm']*100:.0f}% MAC ({c.sm*100:.0f}%)")
-    row("**Wing pivot / carriage centre (lock here)**", lambda c, g, r: f"**x = {r['saddle']:.0f} mm**")
+    row("**Wing pivot x / spacers in front of the wing section**", lambda c, g, r: f"**x = {r['x_ac']:.0f} mm / {r['x_ac']-245:.0f} mm**")
     row("Wing aero centre / CG / neutral point", lambda c, g, r: f"{r['x_ac']:.0f} / {r['cg']:.0f} / {r['np']:.0f} mm")
     row("Battery centre", lambda c, g, r: f"x = {r['batt']:.0f} mm" + (" (reaching into the nose)" if r['batt'] < NOSE_END + 31 else ""))
 
@@ -288,7 +287,7 @@ def main():
         cl, cd, ld, D = level(c, r["m"], v)
         p = D * v / (ETA_PROP_CRUISE * ETA_DRIVE) * MANEUVER
         return f"~{PACK_WH*USABLE/p*60:.0f} min ({p:.0f} W avg)"
-    row("Flight time, 3S 450 (guess-heavy)", ftime)
+    row(f"Flight time, 3S {PACK_MAH} (guess-heavy)", ftime)
     row("Pitch trim with the motor off", lambda c, g, r: "V-tail trim tabs" if c.tail == "vtail"
         else "reflex in the panels only (tailless plank)")
     w_("")
@@ -310,7 +309,7 @@ def main():
        "Below ~5.5 dm² (stall above ~8.5 m/s) hand launches get unreliable and the failsafe glide lands harder; "
        "that is the floor for this design.\n")
     w_("## 3. What the numbers say\n")
-    w_("- **Wing position.** Each setup needs the carriage at a different place; mark them on the body and balance on the "
+    w_("- **Wing position.** Each setup needs the wing at a different place (spacer rings); mark them on the body and balance on the "
        "spar line before the first flight of each setup.")
     w_("- **Pitch.** Turning both halves together moves their lift at the wing's own aerodynamic centre, which stability "
        "keeps within a few mm of the CG. With the V-tail on the wing can sit a little ahead of the CG, so it adds some "

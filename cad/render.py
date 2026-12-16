@@ -23,21 +23,22 @@ import budget as bd    # noqa: E402
 SETUP = (sys.argv[1] if len(sys.argv) > 1 else "A").upper()
 cfg = next(c for c in bd.CONFIGS if c.name.startswith(SETUP))
 res = bd.solve(cfg)
-XS = res["saddle"]
+XS = res["x_ac"]          # wing pivot x (set by the spacer rings)
+NOM = af.WING_SEC_X0 + af.WING_SEC_L / 2
+FRONT = XS - 245.0         # spacer length in front of the wing section
 FOAM_T = 3.0
 Z_SPAR = 0.0   # mid-wing
 
 
 def wing_panel(sgn):
     span, root, tip, le = af.WINGS["straight"]
-    y0 = af.OD / 2 + 0.5 + 10
+    y0 = af.OD / 2 + 12
     y1 = span / 2
     pts = [(XS - 0.25 * root, y0), (XS + 0.75 * root, y0), (XS + 0.75 * tip, y1), (XS - 0.25 * tip, y1)]
     p = cq.Workplane("XY").polyline(pts).close().extrude(FOAM_T).translate((0, 0, Z_SPAR - FOAM_T / 2))
-    dx = -af.SPAR_DX if sgn > 0 else af.SPAR_DX
-    spar = cq.Workplane("XZ").center(XS + dx, Z_SPAR).circle(2.0).extrude(-(y1 * 0.6)).translate((0, -20, 0))
-    hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 0.5, 0))
-    p = p.translate((dx, 0, 0)).union(spar).union(hub)
+    hub = af.wing_root_hub().translate((XS, af.OD / 2, 0))
+    disc = af.pivot_disc().translate((XS, af.OD / 2, 0))
+    p = p.union(hub).union(disc)
     return p if sgn > 0 else p.mirror("XZ")
 
 
@@ -65,10 +66,13 @@ def motor_and_prop():
 
 def build():
     body = {n: fn() for n, (fn, _, _) in af.PARTS.items()
-            if n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "wing_section", "tail")}
-    carriage = af.wing_carriage().translate((XS - (af.SLOT_X0 + af.SLOT_X1) / 2, 0, 0))
+            if n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "tail")}
     items = [(s, "#cfd3d6") for s in body.values()]
-    items.append((carriage, "#4caf50"))
+    items.append((af.wing_section().translate((XS - NOM, 0, 0)), "#cfd3d6"))
+    if FRONT > 0:
+        items.append((af.tube(af.ELEC_END, af.ELEC_END + FRONT), "#b8bec4"))
+    if FRONT < 40:
+        items.append((af.tube(XS + 40, af.EXT_END), "#b8bec4"))
     items += [(wing_panel(1), "#5aa9e6"), (wing_panel(-1), "#5aa9e6")]
     if cfg.tail == "vtail":
         items.append((af.vtail_mount(), "#ff9f43"))
@@ -132,42 +136,37 @@ if __name__ == "__main__":
 
 
 def detail():
-    """Cut-away of the wing section: carriage, two inline servos on their sides, horns, pushrods, spars."""
-    c0 = (af.SLOT_X0 + af.SLOT_X1) / 2
-    sec = af.wing_section().cut(cq.Workplane("XY").box(400, 200, 100).translate((270, 0, 50 + 2)))
-    items = [(sec, "#cfd3d6"), (af.wing_carriage().translate((XS - c0, 0, 0)), "#4caf50")]
-    floor_z = -af.ID / 2 + 4 + 3
-    for k, sx in enumerate((-(af.SERVO_L / 2 + af.SPAR_DX + 6), af.SERVO_L / 2 + af.SPAR_DX + 6)):
-        zc = floor_z + 2.4 + af.SERVO_W / 2
+    """Cut-away of the wing section: pivot frame, two inline servos on their sides, pushrods to the horns
+    on the discs; right wing shown unbolted to show the 20 mm flush disc and its 2 screw holes."""
+    sec = af.wing_section().translate((XS - NOM, 0, 0)).cut(cq.Workplane("XY").box(400, 200, 100).translate((270, 0, 50 + 2)))
+    items = [(sec, "#cfd3d6"), (af.pivot_frame().translate((XS - NOM, 0, 0)), "#4caf50")]
+    floor_z = -af.ID / 2 + 3
+    zc = floor_z + 3.6 + af.SERVO_W / 2
+    for k, sx in enumerate((-25, 25)):
         servo = cq.Workplane("XY").box(af.SERVO_L, af.SERVO_H - 4, af.SERVO_W).translate((XS + sx, -2, zc))
+        sgn = 1 if k == 0 else -1
         arm_x = XS + sx + (af.SERVO_L / 2 - 6) * (1 if k == 0 else -1)
-        arm = cq.Workplane("XY").box(3, 2, 12).translate((arm_x, af.SERVO_H / 2, zc + 4))
-        items += [(servo, "#2d3436"), (arm, "#dfe6e9")]
-        spar_x = XS + (-af.SPAR_DX if k == 0 else af.SPAR_DX)
-        horn = cq.Workplane("XY").box(3, 3, 12).translate((spar_x, af.SERVO_H / 2, -4))
-        rod = cq.Workplane("YZ").workplane(offset=min(arm_x, spar_x)).center(af.SERVO_H / 2, zc + 8).circle(0.6).extrude(abs(arm_x - spar_x))
-        items += [(horn, "#dfe6e9"), (rod, "#e17055")]
-    for sgn, dx in ((1, -af.SPAR_DX), (-1, af.SPAR_DX)):
-        y0, y1 = (-20, af.ID / 2 - af.DRUM_L + 8) if sgn > 0 else (-(af.ID / 2 - af.DRUM_L + 8), 20)
-        spar = cq.Workplane("XZ").workplane(offset=-y0).center(XS + dx, 0).circle(2.0).extrude(-(y1 - y0))
-        items.append((spar, "#111111"))
-        ex = 22 if sgn > 0 else 0     # right-hand wing shown pulled off its stub
-        drum = af.pivot_drum().translate((XS + dx, af.ID / 2, 0))
-        hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 0.5 + ex, 0))
-        plug = cq.Workplane("XZ").circle(2.0).extrude(af.WING_PLUG_L).translate((XS + dx, af.OD / 2 + 0.5 + ex, 0))
-        items.append((drum if sgn > 0 else drum.mirror("XZ"), "#fdcb6e"))
-        items.append((plug if sgn > 0 else plug.mirror("XZ"), "#b2bec3"))
-        items.append((hub if sgn > 0 else hub.mirror("XZ"), "#5aa9e6"))
+        arm = cq.Workplane("XY").box(3, 2, 12).translate((arm_x, sgn * 8, zc - 4))
+        horn_y = sgn * (af.OD / 2 - af.DISC_T - 6)
+        rod = cq.Workplane("YZ").workplane(offset=min(arm_x, XS)).center(sgn * 8, zc - 8).circle(0.6).extrude(abs(arm_x - XS))
+        items += [(servo, "#2d3436"), (arm, "#dfe6e9"), (rod, "#e17055")]
+    for sgn in (1, -1):
+        disc = af.pivot_disc().translate((XS, af.OD / 2, 0))
+        shaft = cq.Workplane("XZ").circle(2.0).extrude(-12).translate((XS, 0, 0)).translate((0, 0, 0))
+        ex = 30 if sgn > 0 else 0
+        hub = af.wing_root_hub().translate((XS, af.OD / 2 + ex, 0))
+        for shp, col in ((disc, "#fdcb6e"), (hub, "#5aa9e6"), (shaft, "#111111")):
+            items.append((shp if sgn > 0 else shp.mirror("XZ"), col))
     fig = plt.figure(figsize=(9, 6.5))
     ax = fig.add_axes([0, 0, 1, 0.93], projection="3d")
-    render(items, ax, 35, -120)
+    render(items, ax, 30, -125)
     ax.set_xlim(XS - 60, XS + 60)
     ax.set_ylim(-70, 70)
     ax.set_zlim(-35, 25)
     ax.set_box_aspect((120, 140, 60), zoom=1.25)
-    fig.suptitle("Wing section cut-away: carriage (green), servos on their sides one behind the other,\n"
-                 "pushrods (red) to the horns on each pivot shaft. Drums (yellow) sit inside the wall, so the body is flush\n"
-                 "with the wings off; each wing's steel D-plug (grey) goes in through the slot and a magnet holds it (right wing shown off)", fontsize=10)
+    fig.suptitle("Wing section cut-away: 20 mm discs (yellow) flush in the body sides on short shafts in the frame (green);\n"
+                 "servos on their sides one behind the other, pushrods (red) to the horns on the discs.\n"
+                 "Each wing root hub (blue) bolts to its disc with 2 M2 screws (right wing shown unbolted)", fontsize=10)
     out = HERE / "render_wing_detail.png"
     fig.savefig(out, dpi=130)
     print(out)
