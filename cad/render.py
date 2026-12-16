@@ -25,7 +25,7 @@ cfg = next(c for c in bd.CONFIGS if c.name.startswith(SETUP))
 res = bd.solve(cfg)
 XS = res["x_ac"]          # wing pivot x (set by the spacer rings)
 NOM = af.WING_SEC_X0 + af.WING_SEC_L / 2
-FRONT = XS - 245.0         # spacer length in front of the wing section
+FRONT = XS - (af.ELEC_END + 40.0)         # spacer length in front of the wing section
 FOAM_T = 3.0
 Z_SPAR = 0.0   # mid-wing
 

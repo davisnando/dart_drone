@@ -22,18 +22,18 @@ MASS_LIMIT = 250     # g, EASA open A1 sub-250 g (hard limit)
 # ---------------------------------------------------------------- body (mm, x from nose tip)
 BODY_OD = 46.0
 R = BODY_OD / 2
-NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 75, 150, 205, 325, 450   # EXT_END = start of the tail section
-PROP_X = 473
+NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 65, 125, 180, 300, 400   # EXT_END = start of the tail section
+PROP_X = 423
 SADDLE_L = 80.0   # wing section length
 SPACER_TOTAL = 40.0
-SADDLE_RANGE = (245.0, 285.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
-PIVOT_STEPS = [245.0, 255.0, 265.0, 275.0, 285.0]
-BATT_RANGE = (60, BATT_END - 31)  # pack centre: from reaching into the nose to the bay rear
-BATT_DEFAULT = 112                # pack centred in its bay
+SADDLE_RANGE = (ELEC_END + 40.0, ELEC_END + 80.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
+PIVOT_STEPS = [SADDLE_RANGE[0] + 10.0 * i for i in range(5)]
+BATT_RANGE = (45, BATT_END - 25)  # pack centre: from reaching into the nose to the bay rear
+BATT_DEFAULT = (NOSE_END + BATT_END) / 2                # pack centred in its bay
 
 # tail plug-ins (both sit on the same socket on top of the tail section)
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 345.0, 100.0, 70.0, 150.0, 35.0
-FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 345.0, 100.0, 60.0, 100.0
+VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 315.0, 80.0, 55.0, 120.0, 35.0
+FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 315.0, 80.0, 50.0, 85.0
 TAIL_CLA, ETA_T = 3.0, 0.9
 
 # drag, propulsion
@@ -62,12 +62,12 @@ class Config:
 # Nando 2026-12-16 21:09: straight wing, smaller (sweep dropped). 600 mm is about the smallest that still
 # hand-launches and glides well: below ~5.5 dm² stall passes ~8.5 m/s (see the size sweep in BUDGET.md §2).
 CONFIGS = [
-    Config("A: straight wing + V-tail", 0, 600, 120, 90, 1.1, 5.7, 0.78, "vtail", 0.08,
+    Config("A: straight wing + V-tail", 0, 520, 110, 80, 1.1, 5.7, 0.78, "vtail", 0.08,
            "NACA 3409, hot-wire EPS core"),
-    Config("B: straight wing, V-tail off (fin only)", 0, 600, 120, 90, 0.9, 5.5, 0.75, "fin", 0.05,
+    Config("B: straight wing, V-tail off (fin only)", 0, 520, 110, 80, 0.9, 5.5, 0.75, "fin", 0.05,
            "9% reflex (Cm0 +0.02), hot-wire EPS core"),
 ]
-SIZE_SWEEP = [(760, 130, 95), (700, 125, 95), (650, 120, 90), (600, 120, 90), (550, 110, 80), (500, 100, 75)]
+SIZE_SWEEP = [(600, 120, 90), (560, 115, 85), (520, 110, 80), (480, 100, 75), (440, 95, 70)]
 
 
 # ---------------------------------------------------------------- geometry helpers
@@ -140,7 +140,7 @@ def parts(c: Config, x_ac, batt_x):
         ("Electronics bay (CAD, LW-PLA)", *cadp("electronics_bay"), "est", ""),
         ("Wing section (CAD, LW-PLA)", cadp("wing_section")[0], x_saddle, "est", "20 mm disc holes, moves with the wing"),
         ("Spacer rings 10+10+20 mm (CAD, LW-PLA)", cadp("spacer_10")[0] + cadp("spacer_20")[0],
-         ((x_saddle - 245) * (ELEC_END + (x_saddle - 245) / 2) + (285 - x_saddle) * (x_saddle + 40 + (285 - x_saddle) / 2)) / SPACER_TOTAL, "est", "front/back split sets the wing x"),
+         ((x_saddle - SADDLE_RANGE[0]) * (ELEC_END + (x_saddle - SADDLE_RANGE[0]) / 2) + (SADDLE_RANGE[1] - x_saddle) * (x_saddle + 40 + (SADDLE_RANGE[1] - x_saddle) / 2)) / SPACER_TOTAL, "est", "front/back split sets the wing x"),
         ("Tail + plug-in socket (CAD, LW-PLA)", *cadp("tail"), "est", ""),
         ("Motor plate, 1.5 mm CF", 2.0, TAIL_END - 1, "est", ""),
         ("Wiring, connectors, screws", 12.0, 200, "guess", ""),
@@ -267,7 +267,7 @@ def main():
     row("Tail", lambda c, g, r: (f"V-tail 2 × {VT_SPAN:.0f} mm, {tail_geom(c)['area']*100:.1f} dm², V_h {r['vh']:.2f}"
                                   if c.tail == "vtail" else f"fin {FIN_H:.0f} mm tall, {tail_geom(c)['area']*100:.1f} dm²"))
     row("Static margin (target)", lambda c, g, r: f"{r['sm']*100:.0f}% MAC ({c.sm*100:.0f}%)")
-    row("**Wing pivot x / spacers in front of the wing section**", lambda c, g, r: f"**x = {r['x_ac']:.0f} mm / {r['x_ac']-245:.0f} mm**")
+    row("**Wing pivot x / spacers in front of the wing section**", lambda c, g, r: f"**x = {r['x_ac']:.0f} mm / {r['x_ac']-SADDLE_RANGE[0]:.0f} mm**")
     row("Wing aero centre / CG / neutral point", lambda c, g, r: f"{r['x_ac']:.0f} / {r['cg']:.0f} / {r['np']:.0f} mm")
     row("Battery centre", lambda c, g, r: f"x = {r['batt']:.0f} mm" + (" (reaching into the nose)" if r['batt'] < NOSE_END + 31 else ""))
 
@@ -298,7 +298,8 @@ def main():
     w_("| Span | Area | Mass | Wing loading | Stall | Glide L/D | Touchdown energy |")
     w_("|---|---:|---:|---:|---:|---:|---:|")
     for span, rc, tc in SIZE_SWEEP:
-        cs = Config("s", 0, span, rc, tc, 1.0, 5.5, 0.75, "vtail", 0.08, "")
+        a = CONFIGS[0]
+        cs = Config("s", 0, span, rc, tc, a.clmax, a.cla_2d, a.e, "vtail", 0.08, "")
         rs, gs = solve(cs), wing_geom(cs)
         vs = math.sqrt(2 * rs["m"] / 1000 * G / (RHO * gs["S"] * cs.clmax))
         _, _, ld, _ = level(cs, rs["m"], 1.35 * vs)
@@ -306,9 +307,9 @@ def main():
         w_(f"| {span} mm{mark} | {gs['S']*100:.1f} dm² | {rs['m']:.0f} g | {rs['m']/(gs['S']*100):.0f} g/dm² | {vs:.1f} m/s | {ld:.1f} | "
            f"{0.5*rs['m']/1000*(1.35*vs)**2:.0f} J |")
     w_("\nThe wing barely changes the mass (the body, motor and battery dominate), so a smaller wing mostly raises the stall "
-       "speed and lowers the glide. 600 mm keeps stall under 8 m/s, which a firm throw with the motor running still clears. "
-       "Below ~5.5 dm² (stall above ~8.5 m/s) hand launches get unreliable and the failsafe glide lands harder; "
-       "that is the floor for this design.\n")
+       "speed and lowers the glide. Nando 2026-12-16 22:12 asked for a smaller plane: 520 mm (stall ~8.2 m/s with the NACA 3409 "
+       "wing) is the smallest that still hand-launches reliably and glides near 7.5:1 motor-off. Stall above ~8.5 m/s "
+       "(480 mm and below) makes hand launches unreliable and the failsafe glide land harder; that is the floor for this design.\n")
     w_("## 3. What the numbers say\n")
     w_("- **Wing position.** Each setup needs the wing at a different place (spacer rings); mark them on the body and balance on the "
        "spar line before the first flight of each setup.")

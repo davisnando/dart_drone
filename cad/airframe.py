@@ -26,14 +26,14 @@ M2_CLEAR = 2.2
 M2_TAP = 1.7
 
 # section stations (x from nose tip, mm)
-NOSE_END = 75.0      # nose: camera
-BATT_END = 150.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
-ELEC_END = 205.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
+NOSE_END = 65.0      # nose: camera
+BATT_END = 125.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
+ELEC_END = 180.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
 SPACERS = (10.0, 10.0, 20.0)   # spacer rings: put them in front of or behind the wing section
 WING_SEC_L = 80.0
-EXT_END = ELEC_END + sum(SPACERS) + WING_SEC_L   # = 325, tail section starts here
-WING_SEC_X0 = ELEC_END + 20.0  # nominal: 20 mm of spacers in front -> pivot at x = 265
-TAIL_END = 450.0     # tail: plug-in tail socket, motor mount face
+EXT_END = ELEC_END + sum(SPACERS) + WING_SEC_L   # = 300, tail section starts here
+WING_SEC_X0 = ELEC_END + 20.0  # nominal: 20 mm of spacers in front -> pivot at x = 240
+TAIL_END = 400.0     # tail: plug-in tail socket, motor mount face
 # Mid-wing (Nando 2026-12-16): the wing halves bolt to a 20 mm round disc in each body side, flush with
 # the body (Nando's rocket-fin photo). Each disc is the end of a short pivot shaft in a frame inside the
 # wing section; two servos sit one behind the other and drive the discs through horns and pushrods.
@@ -43,16 +43,16 @@ DISC_D, DISC_T = 20.0, 4.0       # flush disc; 2 M2 heat-set inserts at x = +-6 
 DISC_SCREW_DX = 6.0
 BOSS_D = 10.0                    # boss behind the disc, turns in the frame bearing
 WINGS = {  # span, root chord, tip chord, LE sweep (deg) - match sizing/budget.py CONFIGS
-    "straight": (600.0, 120.0, 90.0, 0.0),
+    "straight": (520.0, 110.0, 80.0, 0.0),
 }
 PIVOT_FRAC = 0.25
 WING_TRAVEL = 12   # deg each way the wing half turns (servo travel, incl. trim)
 
 # plug-in tail: a curved base that screws onto the top of the tail section, carrying either
 # the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
-PLUG_X0, PLUG_L = 345.0, 100.0
-VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 100.0, 70.0, 150.0, 35.0
-FIN_ROOT_C, FIN_TIP_C, FIN_H = 100.0, 60.0, 100.0
+PLUG_X0, PLUG_L = 315.0, 80.0
+VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 80.0, 55.0, 120.0, 35.0
+FIN_ROOT_C, FIN_TIP_C, FIN_H = 80.0, 50.0, 85.0
 FOAM_SLOT = 3.4
 PLUG_SCREW_X = (PLUG_X0 + 15, PLUG_X0 + PLUG_L - 25)
 
@@ -65,7 +65,7 @@ NOSE_TIP_D = 20.0    # flat nose face that holds the camera window
 SERVO_L, SERVO_W, SERVO_H = 20.0, 7.0, 20.0    # KST X06 V6 [spec]: 20 x 7 x 16.6 case (+ ~3.4 spline); along x, thickness, height
 
 # battery: 3S 450 mAh LiPo pack ~ 58 x 30 x 15 mm [est], strapped to a floor
-PACK_L, PACK_W, PACK_H = 62.0, 31.0, 17.0   # bay sized for a 4S 450 too
+PACK_L, PACK_W, PACK_H = 50.0, 31.0, 17.0   # bay sized for a 4S 450 too
 
 # board: 40x40 FC/ESC, 1.6 mm PCB, mounted lengthwise on the centre plane
 PCB_W, PCB_T = 40.0, 1.6
@@ -83,7 +83,7 @@ MOUNT_T = 3.0
 PROP_D = 127.0
 GUARD_D = PROP_D + 12.0
 GUARD_RING_W, GUARD_RING_T = 6.0, 1.6
-PROP_X = 473.0
+PROP_X = 423.0
 
 PLA = 1.24   # g/cm3
 LWPLA = 0.75 # g/cm3, LW-PLA foamed at ~230 C [est]

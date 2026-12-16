@@ -33,10 +33,13 @@ v2 is a conventional small camera plane.
 - **Proper airfoils and faired roots** (Nando 2026-12-16 21:36-21:38): wing NACA 3409 (setup A) or a 9% reflex section
   (setup B), V-tail and fin NACA 0008, all hot-wire cut EPS cores. Each wing root fairing lofts from a fat section
   covering the 20 mm disc into the airfoil over 14 mm; the tail surfaces have the same faired sockets on the mount.
+- **Smaller plane** (Nando 2026-12-16 22:12): span 520 mm (110/80 chord, 4.9 dm², stall ~8.2 m/s), body 400 mm
+  (was 450), V-tail 2 x 120 mm (80/55 chord). 520 mm is the floor: below it stall passes ~8.5 m/s and hand launch
+  and the failsafe glide get unreliable. Fin-only setup B stalls ~9.1 m/s at this size: V-tail setup A preferred.
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Keep the 3505 (Nando 2026-12-16). With a 3S 300 mAh pack and airfoil wings: ~246 g (V-tail) / ~242 g (fin only), ~12 min. The 250 g limit stays hard: if weighed
+- Keep the 3505 (Nando 2026-12-16). With a 3S 300 mAh pack and airfoil wings: ~230 g (V-tail) / ~228 g (fin only), ~12 min. The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

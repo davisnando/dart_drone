@@ -69,7 +69,7 @@ def components(batt_x, pivot_x):
 
 def structure(pivot_x):
     nom = af.WING_SEC_X0 + af.WING_SEC_L / 2
-    front = pivot_x - 245.0
+    front = pivot_x - (af.ELEC_END + 40.0)
     s = {n: af.PARTS[n][0]() for n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "tail")}
     s["wing_section"] = af.wing_section().translate((pivot_x - nom, 0, 0))
     s["pivot_frame"] = af.pivot_frame().translate((pivot_x - nom, 0, 0))
