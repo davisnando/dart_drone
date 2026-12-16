@@ -22,18 +22,18 @@ MASS_LIMIT = 250     # g, EASA open A1 sub-250 g (hard limit)
 # ---------------------------------------------------------------- body (mm, x from nose tip)
 BODY_OD = 46.0
 R = BODY_OD / 2
-NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 55, 110, 165, 285, 370   # EXT_END = start of the tail section
-PROP_X = 388
+NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 50, 100, 150, 250, 310   # EXT_END = start of the tail section
+PROP_X = 328
 SADDLE_L = 80.0   # wing section length
-SPACER_TOTAL = 40.0
-SADDLE_RANGE = (ELEC_END + 40.0, ELEC_END + 80.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
-PIVOT_STEPS = [SADDLE_RANGE[0] + 10.0 * i for i in range(5)]
+SPACER_TOTAL = 20.0
+SADDLE_RANGE = (ELEC_END + 40.0, ELEC_END + 60.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
+PIVOT_STEPS = [SADDLE_RANGE[0] + 10.0 * i for i in range(3)]
 BATT_RANGE = (45, BATT_END - 25)  # pack centre: from reaching into the nose to the bay rear
 BATT_DEFAULT = (NOSE_END + BATT_END) / 2                # pack centred in its bay
 
 # tail plug-ins (both sit on the same socket on top of the tail section)
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 290.0, 62.0, 45.0, 110.0, 35.0
-FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 290.0, 62.0, 40.0, 75.0
+VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 255.0, 62.0, 45.0, 110.0, 35.0
+FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 255.0, 62.0, 40.0, 75.0
 TAIL_CLA, ETA_T = 3.0, 0.9
 
 # drag, propulsion
@@ -136,11 +136,11 @@ def parts(c: Config, x_ac, batt_x):
     panel_area_dm2 = (w["S"] - BODY_OD / 1000 * c.root_c / 1000) * 100
     rows = [
         ("DJI O4 Air Unit camera module + lens mount", 4.1, 9, "spec", "8.2 g with camera, 9.2 g with lens mount; 5.1 g module"),
-        ("DJI O4 Air Unit transmission module 30x30x6, above the FC", 5.1, 178, "spec", ""),
-        ("O4 antenna 80 mm, out of the top behind the wing", 0.75, 305, "spec", ""),
+        ("DJI O4 Air Unit transmission module 30x30x6, above the FC", 5.1, (BATT_END + ELEC_END) / 2, "spec", ""),
+        ("O4 antenna 80 mm, out of the top behind the wing", 0.75, EXT_END + 8, "spec", ""),
         ("Nose (CAD, LW-PLA)", *cadp("nose"), "est", ""),
         (f"Battery 3S {PACK_MAH} mAh LiPo + leads", PACK_G, batt_x, "est", "slides to trim CG"),
-        ("Battery bay + hatch (CAD, LW-PLA)", cadp("battery_bay")[0] + cadp("hatch_cover")[0], 118, "est", ""),
+        ("Battery bay + hatch (CAD, LW-PLA)", cadp("battery_bay")[0] + cadp("hatch_cover")[0], (NOSE_END + BATT_END) / 2, "est", ""),
         *(([("FC Matek F405-miniTE (28x28, 5 g) on adapter plate (CAD)", 5.0 + 0.4 + cadp("fc_plate")[0], (BATT_END + ELEC_END) / 2, "spec", "plate slides in the FC rails"),
             ("ESC 30 A AM32/BLHeli_S single, with leads", 7.0, EXT_END + 42, "est", "on the tail floor, short motor leads"),
             ("Ruddervator servos x2 (EMAX ES9251 II, 4 g) + pushrods + tail tray (CAD)", 2 * 4.0 + 1.0 + cadp("tail_servo_tray")[0], EXT_END + 18, "spec", "in the tail section, pitch/yaw")])
@@ -150,16 +150,16 @@ def parts(c: Config, x_ac, batt_x):
            ("AS5047P encoder breakout + shaft magnet, SPI to moteus", 1.5, TAIL_END - 12, "est", "on the sensor mount behind the motor")]
           if ELECTRONICS == "moteus" else
           [("FC + FOC ESC board 40x40", 12.0, (BATT_END + ELEC_END) / 2, "guess", "weigh Nando's board")]),
-        ("RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna", 2.2, 170, "spec", "under the FC, antenna along the floor"),
-        ("HGLRC M100 Mini GPS (M10), for return-to-launch", 2.6, 122, "spec", "under the hatch cover, sky up"),
+        ("RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna", 2.2, (BATT_END + ELEC_END) / 2, "spec", "under the FC, antenna along the floor"),
+        ("HGLRC M100 Mini GPS (M10), for return-to-launch", 2.6, (NOSE_END + BATT_END) / 2, "spec", "under the hatch cover, sky up"),
         ("Electronics bay (CAD, LW-PLA)", *cadp("electronics_bay"), "est", "rails for FC + O4 tray, RX cradle, antenna clips"),
         ("O4 tray (CAD)", cadp("vtx_tray")[0], (BATT_END + ELEC_END) / 2, "est", ""),
         ("Wing section (CAD, LW-PLA)", cadp("wing_section")[0], x_saddle, "est", "20 mm disc holes, moves with the wing"),
-        ("Spacer rings 10+10+20 mm (CAD, LW-PLA)", cadp("spacer_10")[0] + cadp("spacer_20")[0],
+        ("Spacer rings 2 x 10 mm (CAD, LW-PLA)", cadp("spacer_10")[0],
          ((x_saddle - SADDLE_RANGE[0]) * (ELEC_END + (x_saddle - SADDLE_RANGE[0]) / 2) + (SADDLE_RANGE[1] - x_saddle) * (x_saddle + 40 + (SADDLE_RANGE[1] - x_saddle) / 2)) / SPACER_TOTAL, "est", "front/back split sets the wing x"),
         ("Tail + plug-in socket (CAD, LW-PLA)", *cadp("tail"), "est", ""),
         ("Motor plate, 1.5 mm CF", 2.0, TAIL_END - 1, "est", ""),
-        ("Wiring, connectors, screws", 12.0, 200, "guess", ""),
+        ("Wiring, connectors, screws", 12.0, (BATT_END + EXT_END) / 2, "guess", ""),
         *([("Motor angle sensor board + mount (CAD)", 2.0 + cadp("sensor_mount")[0], TAIL_END - 12, "guess", "custom FOC only")]
           if ELECTRONICS == "custom" else []),
         ("Motor 2205 class (e.g. 2205 2300-2600 KV)", 28.0, TAIL_END + 5, "est", "Nando 22:46: back to the smaller motor"),

@@ -54,7 +54,7 @@ def components(batt_x, pivot_x):
             "moteus-c1": (box(af.MOTEUS, af.MOTEUS_X, 0, -af.MOTEUS[2] / 2 - 4.5 + 0.8 + 2.5 + af.MOTEUS[2] / 2), "#1e3799")}
            if MOTEUS else
            {"FC Matek F405-miniTE": (box(af.MINI_FC, fc_x - 3, 0, -0.8 - 3 - 0.8).union(box((26, 24, 3.5), fc_x - 3, 0, -0.8 - 3 - 1.6 - 1.75)), "#0984e3"),
-            "ESC 30 A": (box(af.ESC_BOX, af.EXT_END + 42, 0, -af.ID / 2 + 4 + af.ESC_BOX[2] / 2), "#1e3799"),
+            "ESC 30 A": (box(af.ESC_BOX, af.EXT_END + 20, 0, 9.0), "#1e3799"),
             "ruddervator servo L": (box(af.RUD_SERVO, af.RUD_X, -7.5, -af.ID / 2 + 6 + 0.8 + af.RUD_SERVO[2] / 2), "#2d3436"),
             "ruddervator servo R": (box(af.RUD_SERVO, af.RUD_X, 7.5, -af.ID / 2 + 6 + 0.8 + af.RUD_SERVO[2] / 2), "#2d3436")}),
         "O4 transmission module": (box(VTX, fc_x, 0, af.TRAY_Z + af.TRAY_T / 2 + VTX[2] / 2), "#636e72"),
@@ -75,9 +75,8 @@ def components(batt_x, pivot_x):
             "motor phases": (rod((af.MOTEUS_X + 18, 0, -2), (af.TAIL_END - af.MOUNT_T - 2, 0, -5), 3.0), "#e17055")}
            if MOTEUS else
            {"ESC power riser": (rod((batt_x + 24, 0, floor_z + PACK[2] + 2.5), (af.BATT_END - 4, 11, 12), 3.0), "#d63031"),
-            "ESC power (top run)": (rod((af.BATT_END - 4, 11, 12), (af.EXT_END + 28, 11, 12), 3.0), "#d63031"),
-            "ESC power drop": (rod((af.EXT_END + 28, 11, 12), (af.EXT_END + 31, 3, -15), 3.0), "#d63031"),
-            "motor phases": (rod((af.EXT_END + 54, 0, -15), (af.TAIL_END - af.MOUNT_T - 2, 0, -5), 3.0), "#e17055"),
+            "ESC power (top run)": (rod((af.BATT_END - 4, 11, 12), (af.EXT_END + 6, 11, 12), 3.0), "#d63031"),
+            "motor phases": (rod((af.EXT_END + 33, 0, 9), (af.TAIL_END - af.MOUNT_T - 2, 0, 0), 3.0), "#e17055"),
             "ESC signal + ruddervator leads": (rod((fc_x + 12, 0, top - 1), (af.RUD_X + 6, 0, top - 4), 2.0), "#fab1a0")}),
         "camera cable": (rod((af.WALL + CAMERA[0] + 1, 0, 6), (fc_x - 15, 0, 13), 2.0), "#b2bec3"),
         "GPS lead": (rod((af.BATT_END - 20, 0, 15.5), (fc_x - 15, 0, 9), 1.5), "#00b894"),

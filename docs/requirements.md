@@ -40,6 +40,10 @@ v2 is a conventional small camera plane.
   (100/75 chord, 4.2 dm²), body 370 mm, V-tail 2 x 110 mm (62/45 chord). ~209 g, stall ~8.5 m/s: this is the floor;
   smaller raises stall past what a hand launch and the failsafe glide handle. Fin-only setup B (stall ~9.4 m/s) is
   below the floor at this size: fly setup A.
+- **Short body** (Nando 2026-12-17 00:08, "30 ish cm"): body 370 -> 310 mm (nose 50, battery 50, electronics 50,
+  2 x 10 mm spacers, wing section 80, tail 60), prop at 328, span stays 480 mm (a 30 cm span would stall ~13 m/s).
+  ESC moved on top of the ruddervator servos; V-tail kept, V_h 0.18. ~222 g, stall 8.8 m/s, ~17 min est on 3S 450.
+  Wing pivot x 190-210 (only 20 mm adjustment left).
 - **Off-the-shelf electronics by default** (Nando 2026-12-16 23:02: the custom board costs too much to make; keep it
   as an option): Matek F405-miniTE + 30 A ESC. A plain ESC can't make swashplateless cyclic, so the V-tail gets
   ruddervators (30% chord, 2 servos in the tail): pitch/yaw from the V-tail, roll from the wing halves. The custom FOC
@@ -50,7 +54,7 @@ v2 is a conventional small camera plane.
 - Swashplateless pusher (custom option) (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 450 mAh pack (Nando 00:03, Dec 17) and off-the-shelf electronics: ~230 g (V-tail) / ~228 g (fin only), ~15 min (est). The 250 g limit stays hard: if weighed
+- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 450 mAh pack (Nando 00:03, Dec 17) and off-the-shelf electronics: ~222 g (V-tail) / ~220 g (fin only), ~17 min (est), with the 310 mm body. The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

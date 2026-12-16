@@ -26,14 +26,14 @@ M2_CLEAR = 2.2
 M2_TAP = 1.7
 
 # section stations (x from nose tip, mm)
-NOSE_END = 55.0      # nose: camera
-BATT_END = 110.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
-ELEC_END = 165.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
-SPACERS = (10.0, 10.0, 20.0)   # spacer rings: put them in front of or behind the wing section
+NOSE_END = 50.0      # nose: camera
+BATT_END = 100.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
+ELEC_END = 150.0     # electronics: FC (30x30 class, 40x40 custom just fits), RX, GPS
+SPACERS = (10.0, 10.0)   # spacer rings: put them in front of or behind the wing section
 WING_SEC_L = 80.0
-EXT_END = ELEC_END + sum(SPACERS) + WING_SEC_L   # = 300, tail section starts here
+EXT_END = ELEC_END + sum(SPACERS) + WING_SEC_L   # = 250, tail section starts here (short 310 mm body, Nando 00:08)
 WING_SEC_X0 = ELEC_END + 20.0  # nominal: 20 mm of spacers in front -> pivot at x = 240
-TAIL_END = 370.0     # tail: plug-in tail socket, motor mount face
+TAIL_END = 310.0     # tail: plug-in tail socket, motor mount face
 # Mid-wing (Nando 2026-12-16): the wing halves bolt to a 20 mm round disc in each body side, flush with
 # the body (Nando's rocket-fin photo). Each disc is the end of a short pivot shaft in a frame inside the
 # wing section; two servos sit one behind the other and drive the discs through horns and pushrods.
@@ -50,7 +50,7 @@ WING_TRAVEL = 12   # deg each way the wing half turns (servo travel, incl. trim)
 
 # plug-in tail: a curved base that screws onto the top of the tail section, carrying either
 # the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
-PLUG_X0, PLUG_L = 290.0, 55.0
+PLUG_X0, PLUG_L = 255.0, 55.0
 VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 62.0, 45.0, 110.0, 35.0
 FIN_ROOT_C, FIN_TIP_C, FIN_H = 62.0, 40.0, 75.0
 FOAM_SLOT = 3.4
@@ -77,7 +77,7 @@ PACK_L, PACK_W, PACK_H = 50.0, 31.0, 17.0   # bay sized for a 4S 450 too
 ELECTRONICS = "offshelf"
 MINI_FC = (36.0, 28.0, 1.6) if ELECTRONICS == "moteus" else (28.0, 28.0, 1.6)
 MOTEUS = (38.0, 38.0, 9.0)
-MOTEUS_X = EXT_END + 26.0
+MOTEUS_X = EXT_END + 19.0
 ESC_BOX = (24.0, 13.0, 5.0)
 RUD_SERVO = (18.0, 7.9, 16.8)     # EMAX ES9251 II [spec], upright, shaft up
 RUD_X = EXT_END + 16.0
@@ -99,7 +99,7 @@ MOUNT_T = 3.0
 PROP_D = 127.0
 GUARD_D = PROP_D + 12.0
 GUARD_RING_W, GUARD_RING_T = 6.0, 1.6
-PROP_X = 388.0
+PROP_X = 328.0
 
 PLA = 1.24   # g/cm3
 LWPLA = 0.75 # g/cm3, LW-PLA foamed at ~230 C [est]
@@ -549,7 +549,7 @@ def fc_plate():
 
 def tail_servo_tray():
     """Off-the-shelf only: glued in the tail section; two ruddervator servos upright side by side, pushrods up
-    through two holes under the tail plug-in to horns on the ruddervators; ESC taped to the floor behind."""
+    through two holes under the tail plug-in to horns on the ruddervators; ESC taped on top of the servos (short 310 mm body)."""
     x = RUD_X
     zf = -ID / 2 + 6
     t = cq.Workplane("XY").box(RUD_SERVO[0] + 4, 30, 1.6).translate((x, 0, zf))
@@ -594,7 +594,6 @@ PARTS = {
     "electronics_bay": (electronics_bay, LWPLA, 1),
     "wing_section": (wing_section, LWPLA, 1),
     "spacer_10": (lambda: spacer(10.0), LWPLA, 2),
-    "spacer_20": (lambda: spacer(20.0), LWPLA, 1),
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
     "pivot_frame": (pivot_frame, PLA_SMALL, 1),
     "vtx_tray": (vtx_tray, PLA_SMALL, 1),
@@ -653,7 +652,7 @@ def main():
     cq.exporters.export(vtail_outline(), str(tdir / "vtail_panel_x2.dxf"))
     cq.exporters.export(fin_outline(), str(tdir / "fin_x1.dxf"))
     lines.append("Templates (1:1 DXF) in `cad/templates/`: planforms (wing, V-tail, fin) and hot-wire root/tip sections (wing NACA 3409 or 9% reflex, tail NACA 0008). Foam cores: hot-wire cut EPS ~20 kg/m³, LE taped. "
-                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` + `pivot_frame` (glued in) + `pivot_disc` x2 (flush 20 mm, 2 M2 inserts) + `wing_root_hub` x2 (2 M2 screws each); `spacer_10` x2 + `spacer_20` move the wing in 10 mm steps.")
+                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` + `pivot_frame` (glued in) + `pivot_disc` x2 (flush 20 mm, 2 M2 inserts) + `wing_root_hub` x2 (2 M2 screws each); `spacer_10` x2 move the wing in 10 mm steps (pivot x 190/200/210).")
     Path(__file__).with_name("mass_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
