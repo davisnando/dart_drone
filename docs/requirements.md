@@ -17,8 +17,9 @@ v2 is a conventional small camera plane.
 - **Mid-wing, servos inside** (Nando 2026-12-16 21:15): the halves sit against the body sides at centre height, with a
   round root hub like a fin root. Spars pass through side slots into a carriage inside the body holding the bushings and
   two servos on their sides one behind the other, linked to the spar horns by straight pushrods.
-- **Wings remove with one screw each** (Nando 21:22): each half slides onto a D-flat sleeve on its stub, M2 lock screw.
-  For transport and repair; not a folding or deploying mechanism.
+- **Wings plug in and pull off** (Nando 21:22, 21:24): a steel D-plug on each wing root goes through the side slot into a
+  drum inside the body, held by a magnet; with the wings off the body is flush. For transport and repair; not a
+  folding or deploying mechanism.
 - **Wing x position adjustable** (Nando 2026-12-16): the carriage slides along the slots (pivot x = 248-292 mm) and
   locks with 2 M2 screws. `sizing/BUDGET.md` gives the position for each setup.
 - **Tail plugs in, V-tail on or off** (Nando 2026-12-16): the V-tail, made small (Nando 21:16): 2 x 150 mm, 2.5 dm² or a small fin only, on the
@@ -30,7 +31,7 @@ v2 is a conventional small camera plane.
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Keep the 3505 (Nando 2026-12-16). Estimated 245-249 g depending on setup (V-tail setup ~1 g under the limit: weigh early). The 250 g limit stays hard: if weighed
+- Keep the 3505 (Nando 2026-12-16). Estimated 249-253 g: the V-tail setup is now ~3 g OVER the limit and needs a cut (pending Nando's choice). The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

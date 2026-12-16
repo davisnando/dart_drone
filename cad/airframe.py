@@ -38,7 +38,8 @@ TAIL_END = 450.0     # tail: plug-in tail socket, motor mount face
 SPAR_D = 4.0
 SPAR_DX = 6.0        # left-half spar at c - 6, right-half spar at c + 6 (each crosses the body)
 SLOT_X0, SLOT_X1 = 240.0, 300.0   # side slots: carriage pivot centre c can go from 248 to 292
-SLOT_H = SPAR_D + 1.0
+SLOT_H = SPAR_D + 1.0  # the 4 mm wing plug passes through and swings ±10°
+DRUM_R = 5.0
 CARR_L, CARR_W = 72.0, 30.0
 LOCK_PITCH = 5.0     # M2 lock holes along the floor
 WINGS = {  # span, root chord, tip chord, LE sweep (deg) - match sizing/budget.py CONFIGS
@@ -253,9 +254,10 @@ def wing_carriage():
         base = base.cut(cq.Workplane("XY").circle(M2_TAP / 2).extrude(10).translate((x, 0, floor_z - 5)))
     c = base
     for sgn in (1, -1):
-        tower = cq.Workplane("XY").box(2 * SPAR_DX + 10, 5, -floor_z + 6).translate((0, sgn * (CARR_W / 2 - 2.5), floor_z / 2 + 3))
-        for dx in (-SPAR_DX, SPAR_DX):
-            tower = tower.cut(cq.Workplane("XZ").center(dx, 0).circle(2.5).extrude(20, both=True).translate((0, sgn * (CARR_W / 2), 0)))
+        tower = cq.Workplane("XY").box(2 * SPAR_DX + 14, 6, -floor_z + 9).translate((0, sgn * (CARR_W / 2 - 3), (floor_z + 9) / 2))
+        own = SPAR_DX if sgn > 0 else -SPAR_DX     # this side's wing: its drum turns in this tower
+        tower = tower.cut(cq.Workplane("XZ").center(own, 0).circle(DRUM_R + 0.2).extrude(20, both=True).translate((0, sgn * (CARR_W / 2), 0)))
+        tower = tower.cut(cq.Workplane("XZ").center(-own, 0).circle(2.5).extrude(20, both=True).translate((0, sgn * (CARR_W / 2), 0)))
         c = c.union(tower)
     # servo cradles: open boxes the servos drop into on their side (shaft along +y)
     for xs in (-(SERVO_L / 2 + SPAR_DX + 6), SERVO_L / 2 + SPAR_DX + 6):
@@ -265,39 +267,38 @@ def wing_carriage():
     return c.translate(((SLOT_X0 + SLOT_X1) / 2, 0, 0))   # report CG near the slot middle
 
 
-SLEEVE_R, SLEEVE_L, SLEEVE_FLAT = 5.0, 12.0, 3.8   # drive sleeve on each pivot stub (outside the body)
-LOCK_SCREW_DX = 3.4     # M2 lock screw runs vertically beside the stub, at x = +3.4 mm
+WING_PLUG_L = 14.0   # 4 mm steel D-shaft sticking out of each wing root
+DRUM_L = 22.0        # drive drum on the inner shaft, outer face flush with the body's inner wall
 
 
-def pivot_sleeve():
-    """Glued on the end of each spar stub where it leaves the body (y = 0 at the body side).
-    D-flat on top carries the torque into the wing; tapped M2 hole beside the stub takes the
-    wing's lock screw."""
-    sl = cq.Workplane("XZ").circle(SLEEVE_R).extrude(-SLEEVE_L)
-    sl = sl.cut(cq.Workplane("XY").box(2 * SLEEVE_R + 2, SLEEVE_L + 2, SLEEVE_R).translate((0, SLEEVE_L / 2, SLEEVE_FLAT + SLEEVE_R / 2)))
-    sl = sl.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.1).extrude(-SLEEVE_L - 1))
-    sl = sl.cut(cq.Workplane("XY").circle(M2_TAP / 2).extrude(30).translate((LOCK_SCREW_DX, SLEEVE_L / 2, -15)))
-    return sl
+def pivot_drum():
+    """Inside the body: glued on the outer end of each 4 mm carbon pivot shaft, turns in the
+    carriage tower. Outer face sits at the body wall (y = 0 here = inner wall). D-hole takes the
+    wing's steel plug; a 6x3 mm magnet at the bottom of the hole holds the wing on.
+    Nothing sticks out of the body with the wings off (Nando 2026-12-16)."""
+    d = cq.Workplane("XZ").circle(DRUM_R).extrude(DRUM_L).translate((0, 0, 0))      # y from 0 to -DRUM_L (inward)
+    dhole = cq.Workplane("XZ").workplane(offset=-0.01).circle(2.05).extrude(WING_PLUG_L - 3.5)
+    dhole = dhole.cut(cq.Workplane("XY").box(6, 40, 3).translate((0, 0, 1.6 + 1.5)))  # D-flat
+    d = d.cut(dhole)
+    d = d.cut(cq.Workplane("XZ").workplane(offset=WING_PLUG_L - 3.5).circle(3.1).extrude(3.3))   # magnet pocket
+    d = d.cut(cq.Workplane("XZ").workplane(offset=WING_PLUG_L - 0.2).circle(SPAR_D / 2 + 0.05).extrude(DRUM_L))  # shaft
+    return d
 
 
 def wing_root_hub():
-    """Root of a wing half, like a fin root with a round boss (Nando's photo). The boss has a
-    D-socket that slides over the pivot sleeve; one M2 screw from below locks it. Behind the
-    socket a 4 mm hole takes the wing's own spar (glued). The rib grips the 3 mm foam."""
+    """Root of a wing half, like a fin root with a round boss (Nando's photo). A 4 mm steel
+    D-shaft (glued in, with a steel disc/magnet on its end) pushes through the side slot into the
+    drum inside the body. The wing's own 4 mm carbon spar is glued in behind it. The rib grips
+    the 3 mm foam. With the wing off, the body is flush."""
     span, root, tip, le = WINGS["straight"]
-    boss_l = SLEEVE_L + 10
-    rib = cq.Workplane("XY").box(root * 0.45, 10, 6).translate((root * 0.45 / 2 - PIVOT_FRAC * root, boss_l - 5, 0))
-    rib = rib.cut(cq.Workplane("XY").box(root, 10, 3.2).translate((root * 0.45 / 2 - PIVOT_FRAC * root, boss_l - 3, 0)))
-    boss = cq.Workplane("XZ").circle(SLEEVE_R + 2.5).extrude(-boss_l)
+    boss_l = 18.0
+    rib = cq.Workplane("XY").box(root * 0.4, 10, 6).translate((root * 0.4 / 2 - PIVOT_FRAC * root, boss_l - 5, 0))
+    rib = rib.cut(cq.Workplane("XY").box(root, 10, 3.2).translate((root * 0.4 / 2 - PIVOT_FRAC * root, boss_l - 3, 0)))
+    boss = cq.Workplane("XZ").circle(5.5).extrude(-boss_l)
     h = rib.union(boss)
-    # D-socket for the sleeve
-    sock = cq.Workplane("XZ").workplane(offset=0.01).circle(SLEEVE_R + 0.15).extrude(-(SLEEVE_L + 0.5))
-    sock = sock.cut(cq.Workplane("XY").box(2 * SLEEVE_R + 4, SLEEVE_L + 4, SLEEVE_R).translate((0, SLEEVE_L / 2, SLEEVE_FLAT + 0.15 + SLEEVE_R / 2)))
-    h = h.cut(sock)
-    h = h.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.1).extrude(-(boss_l + 1)))
-    # lock screw: clearance + counterbore from below
-    h = h.cut(cq.Workplane("XY").circle(M2_CLEAR / 2).extrude(30).translate((LOCK_SCREW_DX, SLEEVE_L / 2, -15)))
-    h = h.cut(cq.Workplane("XY").circle(2.1).extrude(5).translate((LOCK_SCREW_DX, SLEEVE_L / 2, -SLEEVE_R - 2.5 - 1)))
+    # root face follows the body's curve so it sits flush against it
+    h = h.cut(cq.Workplane("YZ").circle(OD / 2 + 0.3).extrude(80).translate((-40, -OD / 2 - 0.5, 0)))
+    h = h.cut(cq.Workplane("XZ").circle(2.05).extrude(-boss_l - 1))     # steel plug + carbon spar holes
     return h
 
 
@@ -381,7 +382,7 @@ PARTS = {
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
     "wing_carriage": (wing_carriage, LWPLA, 1),     # brass bushings pressed into the towers
     "wing_root_hub": (wing_root_hub, PLA_SMALL, 2),     # CG in the part's own frame
-    "pivot_sleeve": (pivot_sleeve, PLA_SMALL, 2),       # glued on the spar stubs
+    "pivot_drum": (pivot_drum, PLA_SMALL, 2),         # inside the body, on the pivot shafts
     "wing_root_horn": (wing_root_horn, PLA_SMALL, 2),   # CG reported in the part's own frame
     "vtail_mount": (vtail_mount, LWPLA, 1),
     "fin_mount": (fin_mount, LWPLA, 1),
@@ -415,7 +416,7 @@ def main():
     cq.exporters.export(vtail_outline(), str(tdir / "vtail_panel_x2.dxf"))
     cq.exporters.export(fin_outline(), str(tdir / "fin_x1.dxf"))
     lines.append("Foam cutting templates (1:1 DXF) in `cad/templates/`: wing panel, V-tail panel, fin. "
-                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` (slotted body), `wing_carriage` (slides inside, lock with 2 M2), `pivot_sleeve` x2 (on the stubs) + `wing_root_hub` x2 (wing halves slide on, one M2 screw each).")
+                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` (slotted body), `wing_carriage` (slides inside, lock with 2 M2), `pivot_drum` x2 (inside, magnet) + `wing_root_hub` x2 (wing plugs in through the slot; body flush with wings off).")
     Path(__file__).with_name("mass_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
