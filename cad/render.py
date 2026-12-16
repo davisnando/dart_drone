@@ -87,6 +87,8 @@ def build():
 
 def tris(shape, tol=0.6):
     v, t = shape.val().tessellate(tol, 0.3)
+    if not t:
+        return np.zeros((0, 3, 3))
     v = np.array([(p.x, p.y, p.z) for p in v])
     return v[np.array(t)]
 
@@ -131,7 +133,7 @@ def main():
     print(out)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and len(sys.argv) <= 2:
     main()
 
 
@@ -174,3 +176,49 @@ def detail():
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "detail":
     detail()
+
+
+def interior():
+    """Side cut-away of the whole body (near half removed) with every electronic part at its real size,
+    the wire runs and the antennas. Labels name the specific parts."""
+    import interior as it
+    comp, wires = it.components(res["batt"], XS)
+    cut = cq.Workplane("XY").box(600, 100, 200).translate((250, -50 - 0.01, 0))
+    items = [(s.cut(cut), "#d5d9dc") for s in it.structure(XS).values()]
+    items += list(comp.values()) + list(wires.values())
+    items.append((af.vtail_mount() if cfg.tail == "vtail" else af.fin_mount(), "#ff9f43"))
+    from matplotlib.collections import PolyCollection
+    light = np.array([0.3, -0.8, 0.5]); light /= np.linalg.norm(light)
+    P, C, D = [], [], []
+    for shape, col in items:
+        T = tris(shape, 0.4)
+        if not len(T):
+            continue
+        n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
+        shade = 0.5 + 0.5 * np.abs(n @ light)
+        base = np.array(matplotlib.colors.to_rgb(col))
+        P.append(T[:, :, [0, 2]]); C.append(np.clip(base * shade[:, None], 0, 1)); D.append(T[:, :, 1].min(axis=1))
+    P, C, D = np.concatenate(P), np.concatenate(C), np.concatenate(D)
+    order = np.argsort(-D)              # far (large y) first, viewer on the -y side
+    fig, ax = plt.subplots(figsize=(18, 5.2))
+    ax.add_collection(PolyCollection(P[order], facecolors=C[order], edgecolors="none"))
+    ax.set_xlim(-5, 490); ax.set_ylim(-62, 100); ax.set_aspect("equal"); ax.axis("off")
+    names = sorted(comp, key=lambda k: comp[k][0].val().Center().x)
+    for i, name in enumerate(names):
+        c = comp[name][0].val().Center()
+        up = i % 2 == 0
+        zt = (40 + 12 * ((i // 2) % 3)) if up else (-36 - 9 * ((i // 2) % 3))
+        ax.plot([c.x, c.x], [c.z, zt], color="#777777", lw=0.6)
+        ax.text(c.x, zt + (1.5 if up else -6), name, fontsize=8.5, ha="center")
+    fig.suptitle(f"{cfg.name}: interior, near half cut away. Battery x {res['batt']:.0f} mm, wing pivot x {XS:.0f} mm, "
+                 f"{res['m']:.0f} g. Red/orange = power and motor wires along the top; antennas: O4 out of the top "
+                 "behind the wing, ELRS inside along the floor", fontsize=10)
+    out = HERE / f"render_interior_{SETUP}.png"
+    fig.tight_layout()
+    fig.savefig(out, dpi=130)
+    print(out)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "interior":
+    interior()

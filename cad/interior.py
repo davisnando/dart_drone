@@ -1,0 +1,114 @@
+"""Interior layout: every electronic part as a block at its real size, placed in the body, with the main
+wire runs and antennas. Checks each block against the printed parts for clashes.
+
+Run:  python cad/interior.py [A|B]   -> prints the clash check; cad/render.py A interior draws it.
+Sizes are datasheet values (see docs/bom.md); positions are the design intent, battery x from sizing/budget.py.
+"""
+import sys
+from pathlib import Path
+
+import cadquery as cq
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "sizing"))
+import airframe as af  # noqa: E402
+
+# [spec] datasheet sizes, mm: (L along x, W along y, H along z)
+CAMERA = (16.5, 13.44, 12.36)       # DJI O4 Air Unit camera module
+VTX = (30.0, 30.0, 6.0)             # DJI O4 Air Unit transmission module, flat above the FC
+PACK = (48.0, 17.0, 17.0)           # 3S 300 mAh LiPo, e.g. Lumenier/GNB/Tattu 300 3S XT30 class
+XT30 = (16.0, 10.0, 5.5)            # XT30 pair + lead bend
+GPS = (15.0, 15.0, 5.2)             # HGLRC M100 Mini (M10), glued under the hatch cover, sky up
+RX = (13.0, 11.0, 3.0)              # RadioMaster RP1 V2 (ELRS 2.4 GHz), under the FC
+FC = (40.0, 40.0, 6.0)              # Nando's STM32F405 FC + FOC ESC, 1.6 mm board + parts, on the rails at z = 0
+SENSOR_D, SENSOR_T = 20.0, 3.0      # Nando's motor angle sensor board, behind the motor face [guess]
+SERVO = (af.SERVO_L, af.SERVO_H, af.SERVO_W)   # KST X06 V6: 20 x 7 x 16.6 case, on its side, shaft along y
+
+
+def box(size, x, y, z):
+    return cq.Workplane("XY").box(*size).translate((x, y, z))
+
+
+def rod(p0, p1, d):
+    v0, v1 = cq.Vector(*p0), cq.Vector(*p1)
+    return cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2, (v1 - v0).Length, v0, (v1 - v0).normalized()))
+
+
+def components(batt_x, pivot_x):
+    floor_z = -af.PACK_H / 2 - 1.0
+    fc_x = (af.BATT_END + af.ELEC_END) / 2
+    sz = -af.ID / 2 + 3 + 3.6 + af.SERVO_W / 2
+    top = 15.5   # wire run along the top inside: clear of the servos, frame and discs
+    c = {
+        "camera (O4)": (box(CAMERA, af.WALL + CAMERA[0] / 2 + 0.5, 0, 0), "#2d3436"),
+        "battery 3S 300": (box(PACK, batt_x, 0, floor_z + PACK[2] / 2), "#e84393"),
+        "XT30": (box(XT30, batt_x + PACK[0] / 2 + XT30[0] / 2 + 1, 0, floor_z + 4), "#fdcb6e"),
+        "GPS M100 Mini": (box(GPS, (af.NOSE_END + af.BATT_END) / 2 + 10, 0, af.ID / 2 - 3.0 - GPS[2] / 2), "#00b894"),
+        "FC + FOC ESC": (box((FC[0], FC[1], af.PCB_T), fc_x, 0, 0).union(box((FC[0] - 2, FC[1] - 8, FC[2]), fc_x, 0, 0.5)), "#0984e3"),
+        "O4 transmission module": (box(VTX, fc_x, 0, 3.5 + 0.8 + VTX[2] / 2), "#636e72"),
+        "ELRS RP1 V2": (box(RX, fc_x + 8, 0, -2.5 - 0.5 - RX[2] / 2), "#6c5ce7"),
+        "servo L (KST X06)": (box(SERVO, pivot_x - 25, -2, sz), "#2d3436"),
+        "servo R (KST X06)": (box(SERVO, pivot_x + 25, -2, sz), "#2d3436"),
+        "angle sensor": (cq.Workplane("YZ").workplane(offset=af.TAIL_END - af.MOUNT_T - SENSOR_T - 3)
+                         .circle(SENSOR_D / 2).extrude(SENSOR_T), "#00cec9"),
+    }
+    wires = {
+        "battery lead": (rod((batt_x + PACK[0] / 2 + XT30[0] + 1, 0, floor_z + 4), (fc_x - 20, 0, -1.5), 4.0), "#d63031"),
+        "motor phases + sensor cable": (rod((fc_x + 20, 0, top - 2), (af.TAIL_END - af.MOUNT_T - SENSOR_T - 4, 0, top - 6), 5.0), "#e17055"),
+        "camera cable": (rod((af.WALL + CAMERA[0] + 1, 0, 6), (fc_x - 15, 0, 13), 2.0), "#b2bec3"),
+        "GPS lead": (rod((af.BATT_END - 20, 0, 15.5), (fc_x - 15, 0, 9), 1.5), "#00b894"),
+        "servo leads": (rod((pivot_x - 25, 0, top + 1), (fc_x + 18, 0, top + 1), 2.5), "#fab1a0"),
+        "O4 antenna (80 mm, out of the top behind the wing)":
+            (rod((300, 0, af.OD / 2 - 2), (330, 0, af.OD / 2 + 70), 1.5), "#2d3436"),
+        "O4 coax": (rod((fc_x + 12, 4, 10), (300, 4, af.OD / 2 - 3), 1.2), "#636e72"),
+        "ELRS T-antenna (inside, along the floor)": (rod((af.NOSE_END + 30, 0, -af.ID / 2 + 3), (fc_x + 5, 0, -af.ID / 2 + 3), 1.5), "#a29bfe"),
+    }
+    return c, wires
+
+
+def structure(pivot_x):
+    nom = af.WING_SEC_X0 + af.WING_SEC_L / 2
+    front = pivot_x - 245.0
+    s = {n: af.PARTS[n][0]() for n in ("nose", "battery_bay", "hatch_cover", "electronics_bay", "tail")}
+    s["wing_section"] = af.wing_section().translate((pivot_x - nom, 0, 0))
+    s["pivot_frame"] = af.pivot_frame().translate((pivot_x - nom, 0, 0))
+    for sg in (1, -1):
+        d = af.pivot_disc().translate((pivot_x, af.OD / 2, 0))
+        s[f"disc{sg}"] = d if sg > 0 else d.mirror("XZ")
+    if front > 0:
+        s["spacers front"] = af.tube(af.ELEC_END, af.ELEC_END + front)
+    if front < 40:
+        s["spacers back"] = af.tube(pivot_x + 40, af.EXT_END)
+    return s
+
+
+def clashes(batt_x, pivot_x, tol=1.0):
+    comp, wires = components(batt_x, pivot_x)
+    st = structure(pivot_x)
+    out = []
+    items = list(comp.items()) + [(k, v) for k, v in wires.items() if "out of the top" not in k]
+    for name, (shape, _) in items:
+        for sn, s in st.items():
+            v = shape.intersect(s).val().Volume() if shape.val().BoundingBox().xmax > s.val().BoundingBox().xmin else 0
+            if v > tol:
+                out.append((name, sn, v))
+    names = list(comp)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            v = comp[a][0].intersect(comp[b][0]).val().Volume()
+            if v > tol:
+                out.append((a, b, v))
+    return out
+
+
+if __name__ == "__main__":
+    import budget as bd
+    setup = (sys.argv[1] if len(sys.argv) > 1 else "A").upper()
+    cfg = next(c for c in bd.CONFIGS if c.name.startswith(setup))
+    r = bd.solve(cfg)
+    res = clashes(r["batt"], r["x_ac"])
+    print(f"setup {setup}: battery x {r['batt']:.0f}, pivot x {r['x_ac']:.0f}")
+    for a, b, v in res:
+        print(f"CLASH {a} <-> {b}: {v:.0f} mm3")
+    print("no clashes" if not res else f"{len(res)} clashes")

@@ -128,14 +128,15 @@ def parts(c: Config, x_ac, batt_x):
         return cad[k]
     panel_area_dm2 = (w["S"] - BODY_OD / 1000 * c.root_c / 1000) * 100
     rows = [
-        ("Camera + VTX: DJI O4 Air Unit", 9.2, 15, "spec", ""),
-        ("VTX antenna", 1.0, 40, "est", ""),
+        ("DJI O4 Air Unit camera module + lens mount", 4.1, 9, "spec", "8.2 g with camera, 9.2 g with lens mount; 5.1 g module"),
+        ("DJI O4 Air Unit transmission module 30x30x6, above the FC", 5.1, 178, "spec", ""),
+        ("O4 antenna 80 mm, out of the top behind the wing", 0.75, 305, "spec", ""),
         ("Nose (CAD, LW-PLA)", *cadp("nose"), "est", ""),
         (f"Battery 3S {PACK_MAH} mAh LiPo + leads", PACK_G, batt_x, "est", "slides to trim CG"),
         ("Battery bay + hatch (CAD, LW-PLA)", cadp("battery_bay")[0] + cadp("hatch_cover")[0], 118, "est", ""),
         ("FC + FOC ESC board 40x40", 12.0, 180, "guess", "weigh Nando's board"),
-        ("ELRS receiver + antenna", 2.0, 205, "est", ""),
-        ("GPS M10 mini (for return-to-launch)", 5.0, 210, "est", ""),
+        ("RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna", 2.2, 170, "spec", "under the FC, antenna along the floor"),
+        ("HGLRC M100 Mini GPS (M10), for return-to-launch", 2.6, 122, "spec", "under the hatch cover, sky up"),
         ("Electronics bay (CAD, LW-PLA)", *cadp("electronics_bay"), "est", ""),
         ("Wing section (CAD, LW-PLA)", cadp("wing_section")[0], x_saddle, "est", "20 mm disc holes, moves with the wing"),
         ("Spacer rings 10+10+20 mm (CAD, LW-PLA)", cadp("spacer_10")[0] + cadp("spacer_20")[0],
@@ -150,7 +151,7 @@ def parts(c: Config, x_ac, batt_x):
         ("Pivot discs x2, 20 mm flush (CAD) + 4 M2 heat-set inserts", cadp("pivot_disc")[0] + 4 * 0.25, x_saddle, "est", ""),
         ("Wing root fairings/hubs x2 (CAD, PLA shell) + 4 M2 x 12 screws", cadp("wing_root_hub" if c.tail == "vtail" else "wing_root_hub_reflex")[0] + 4 * 0.35, x_saddle, "est", "blend the 20 mm disc into the airfoil"),
         ("Servo pushrods x2, 1 mm steel", 1.0, x_saddle, "est", ""),
-        ("Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides", 10.0, x_saddle, "est", ""),
+        ("Wing servos x2 KST X06 V6 (6 g, 1.5 kg·cm at 6 V, steel gears), inline on their sides", 12.0, x_saddle, "spec", ""),
         ("Wing spars x2 + pivot half-shafts x2, CF tube 4x2 mm", (2 * (c.span / 2 - 10) / 1000 * 0.35 + 2 * 0.02) * 14.6, (x_saddle + x_ac) / 2, "est", "spar to 35% semi-span (the airfoil core carries the rest) + 20 mm half-shafts, 14.6 g/m"),
         (f"Wing cores x2 ({panel_area_dm2:.1f} dm²), {c.airfoil}", cadp("wing_core" if c.tail == "vtail" else "wing_core_reflex")[0] + 2.0, x_ac + 0.1 * w["mac"], "est",
          "EPS 20 kg/m³ (CAD volume) + 2 g LE tape/glue"),

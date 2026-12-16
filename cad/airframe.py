@@ -46,6 +46,7 @@ WINGS = {  # span, root chord, tip chord, LE sweep (deg) - match sizing/budget.p
     "straight": (600.0, 120.0, 90.0, 0.0),
 }
 PIVOT_FRAC = 0.25
+WING_TRAVEL = 12   # deg each way the wing half turns (servo travel, incl. trim)
 
 # plug-in tail: a curved base that screws onto the top of the tail section, carrying either
 # the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
@@ -61,7 +62,7 @@ NOSE_TIP_D = 20.0    # flat nose face that holds the camera window
 
 # wing servos: 5 g class micro servo body [guess: check the chosen servo]. Mounted on their side,
 # output shaft along y, so the arm swings in the same plane as the spar horn: straight pushrod along x.
-SERVO_L, SERVO_W, SERVO_H = 23.0, 11.5, 22.0   # length along x, thickness, height incl. spline
+SERVO_L, SERVO_W, SERVO_H = 20.0, 7.0, 20.0    # KST X06 V6 [spec]: 20 x 7 x 16.6 case (+ ~3.4 spline); along x, thickness, height
 
 # battery: 3S 450 mAh LiPo pack ~ 58 x 30 x 15 mm [est], strapped to a floor
 PACK_L, PACK_W, PACK_H = 62.0, 31.0, 17.0   # bay sized for a 4S 450 too
@@ -342,8 +343,15 @@ def wing_root_hub(kind="A"):
         boss = boss.union(cq.Workplane("XZ").center(dx, 0).circle(2.6).extrude(-15).translate((0, -6, 0)))  # screw towers
     spar_tube = cq.Workplane("XZ").circle(SPAR_D / 2 + 1.2).extrude(-(HUB_L + 6)).translate((0, -6, 0)).intersect(outer)
     h = h.union(boss).union(spar_tube)
+    # root face: clear of the body over the whole travel. The body is swept around the pivot axis through
+    # +-WING_TRAVEL (+2 deg spare) and cut away, so the face follows the body at 0 deg and opens to a
+    # small gap towards the top/bottom edges of the fat root (Nando 21:51: it must still rotate).
     body = cq.Workplane("YZ").circle(OD / 2 + 0.4).extrude(200).translate((-100, -OD / 2, 0))
-    h = h.cut(body)                                                                   # root face follows the body
+    swept = body
+    for a in range(-(WING_TRAVEL + 2), WING_TRAVEL + 3, 2):
+        if a:
+            swept = swept.union(body.rotate((0, 0, 0), (0, 1, 0), a))
+    h = h.cut(swept)
     h = h.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.05).extrude(-(HUB_L + 10)).translate((0, 3, 0)))  # spar
     for dx in (-DISC_SCREW_DX, DISC_SCREW_DX):
         h = h.cut(cq.Workplane("XZ").center(dx, 0).circle(M2_CLEAR / 2).extrude(-12).translate((0, -1, 0)))
