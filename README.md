@@ -8,5 +8,5 @@ The earlier wingless tube-launched dart (v1) is stopped; see `docs/requirements.
 
 - `docs/requirements.md` - requirements v2
 - `sizing/budget.py` → `sizing/BUDGET.md` - wing/tail sizing, stability, glide, power, mass and CG
-- `cad/airframe.py` → `cad/stl/`, `cad/templates/` (foam DXF), `cad/drawing.py` → `cad/plane_v2.png`, `cad/render.py A|B` → `cad/render_*.png` + `cad/assembly_*.step`
+- `cad/airframe.py` → `cad/stl/`, `cad/templates/` (planform + hot-wire airfoil DXFs), `cad/airfoil.py` (sections), `cad/drawing.py` → `cad/plane_v2.png`, `cad/render.py A|B` → `cad/render_*.png` + `cad/assembly_*.step`
 - `docs/failsafe.md`, `docs/firmware.md`, `docs/build.md`, `docs/bom.md`, `docs/bench_test.md`, `docs/plan.md`

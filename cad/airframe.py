@@ -12,6 +12,7 @@ Labels on dimensions: [spec] datasheet, [est] estimate, [guess] measure and upda
 import math
 from pathlib import Path
 import cadquery as cq
+import airfoil as AF
 
 OUT = Path(__file__).parent / "stl"
 
@@ -85,6 +86,7 @@ PROP_X = 473.0
 
 PLA = 1.24   # g/cm3
 LWPLA = 0.75 # g/cm3, LW-PLA foamed at ~230 C [est]
+EPS = 0.020  # g/cm3, EPS foam ~20 kg/m3 for hot-wire cores [est]
 PLA_SMALL = 1.24 * 0.65  # small PLA parts at 3 perimeters + 25% infill: ~65% of solid [est]
 
 
@@ -286,22 +288,103 @@ def pivot_disc():
     return d
 
 
-def wing_root_hub():
-    """Wing root: a 20 mm boss whose face sits on the disc (curved like the body, Nando's photo),
-    held by 2 M2 x 12 screws put in from the boss's outer end. The rib grips the 3 mm foam; the
-    wing's 4 mm carbon spar glues into the boss centre."""
+def _section(kind, chord, y, t=None, frac=0.25, inner=0.0):
+    """Closed polygon wire of an airfoil section in the plane at span station y (local frame:
+    x chordwise, z up). The point at `frac` chord on the mean line sits at x = z = 0."""
+    s = AF.SECTIONS[kind]
+    t = s["t"] if t is None else t
+    loop = AF.pts_inner(kind, chord, t, inner) if inner else AF.pts(kind, t)
+    z0 = AF.camber_at(kind, frac)
+    v = [cq.Vector((x - frac) * chord, y, (z - z0) * chord) for x, z in loop]
+    if (v[0] - v[-1]).Length < 1e-3:
+        v = v[:-1]
+    return cq.Wire.makePolygon(v, close=True)
+
+
+def _loft(sections):
+    return cq.Workplane("XY").add(cq.Solid.makeLoft(sections, False))
+
+
+def faired_root(kind, chord_root, chord_out, length, t_root, t_out=None, frac=0.25, wall=0.5):
+    """Root fairing: a thin printed shell lofted from a fat section at the body (which covers the
+    20 mm disc, or the tail mount) to the clean airfoil `length` mm out, closed by a 0.5 mm end wall (one perimeter) that
+    the foam core glues to. Local frame: y = 0 at the body surface, +y outward."""
+    t_out = AF.SECTIONS[kind]["t"] if t_out is None else t_out
+    y_mid = length * 0.35
+    t_mid = t_out + (t_root - t_out) * 0.35
+    c_mid = chord_root + (chord_out - chord_root) * 0.35
+    outer = _loft([_section(kind, chord_root, -6, t_root, frac), _section(kind, c_mid, y_mid, t_mid, frac),
+                   _section(kind, chord_out, length, t_out, frac)])
+    inner = _loft([_section(kind, chord_root, -6.5, t_root, frac, wall), _section(kind, c_mid, y_mid, t_mid, frac, wall),
+                   _section(kind, chord_out, length - wall, t_out, frac, wall)])
+    return outer, outer.cut(inner)
+
+
+HUB_L = 14.0        # wing root fairing length (body surface to clean airfoil)
+HUB_T_ROOT = 0.22   # fat root section: 26 mm thick at the pivot, covers the 20 mm disc
+
+
+def wing_chord(y):
+    """Local chord at distance y from the body centre line (straight taper from the body side)."""
     span, root, tip, le = WINGS["straight"]
-    boss_l = 9.0
-    boss = cq.Workplane("XZ").circle(DISC_D / 2).extrude(-boss_l)
-    rib = cq.Workplane("XY").box(root * 0.45, 10, 6).translate((root * 0.45 / 2 - PIVOT_FRAC * root, boss_l + 3, 0))
-    rib = rib.cut(cq.Workplane("XY").box(root, 10, 3.2).translate((root * 0.45 / 2 - PIVOT_FRAC * root, boss_l + 5, 0)))
-    h = boss.union(rib)
-    h = h.cut(cq.Workplane("YZ").circle(OD / 2 + 0.2).extrude(80).translate((-40, -OD / 2, 0)))     # curved face
-    h = h.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.05).extrude(-(boss_l + 20)).translate((0, 3, 0)))  # spar
+    return root + (tip - root) * (y - OD / 2) / (span / 2 - OD / 2)
+
+
+def wing_root_hub(kind="A"):
+    """Wing root fairing + hub (Nando 2026-12-16: blend the connector into the wing). Printed shell, root
+    face curved to the body, covering the 20 mm disc; inside, a 20 mm boss sits on the disc and takes the
+    2 M2 x 12 screws (heads reached by a ball-end key through two small holes in the underside). The 4 mm
+    carbon spar glues into the boss and runs out through the end wall into the foam core."""
+    span, root, tip, le = WINGS["straight"]
+    outer, h = faired_root(kind, root, wing_chord(OD / 2 + HUB_L), HUB_L, HUB_T_ROOT)
+    boss = cq.Workplane("XZ").circle(DISC_D / 2).extrude(-10).translate((0, -6, 0)).intersect(outer)   # plate on the disc
     for dx in (-DISC_SCREW_DX, DISC_SCREW_DX):
-        h = h.cut(cq.Workplane("XZ").center(dx, 0).circle(M2_CLEAR / 2).extrude(-(boss_l + 2)).translate((0, 1, 0)))
-        h = h.cut(cq.Workplane("XZ").center(dx, 0).circle(2.0).extrude(-6).translate((0, boss_l - 5, 0)))  # screw head
+        boss = boss.union(cq.Workplane("XZ").center(dx, 0).circle(2.6).extrude(-15).translate((0, -6, 0)))  # screw towers
+    spar_tube = cq.Workplane("XZ").circle(SPAR_D / 2 + 1.2).extrude(-(HUB_L + 6)).translate((0, -6, 0)).intersect(outer)
+    h = h.union(boss).union(spar_tube)
+    body = cq.Workplane("YZ").circle(OD / 2 + 0.4).extrude(200).translate((-100, -OD / 2, 0))
+    h = h.cut(body)                                                                   # root face follows the body
+    h = h.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.05).extrude(-(HUB_L + 10)).translate((0, 3, 0)))  # spar
+    for dx in (-DISC_SCREW_DX, DISC_SCREW_DX):
+        h = h.cut(cq.Workplane("XZ").center(dx, 0).circle(M2_CLEAR / 2).extrude(-12).translate((0, -1, 0)))
+        h = h.cut(cq.Workplane("XZ").center(dx, 0).circle(2.1).extrude(-8).translate((0, 9, 0)))      # head clearance
+        h = h.cut(cq.Workplane("XY").box(4.5, 6, 20).translate((dx, 12, -10)))                       # key access, underside
     return h
+
+
+def wing_core(kind="A"):
+    """Hot-wire-cut foam core of one wing half (EPS ~20 kg/m3), from the fairing's end wall to the tip,
+    with the 4 mm spar hole at 25% chord. Root and tip templates in cad/templates/."""
+    span, root, tip, le = WINGS["straight"]
+    y0, y1 = OD / 2 + HUB_L, span / 2
+    core = _loft([_section(kind, wing_chord(y0), 0), _section(kind, tip, y1 - y0)])
+    return core.cut(cq.Workplane("XZ").circle(SPAR_D / 2).extrude(-(0.35 * span / 2 - y0)).translate((0, 0, 0)))
+
+
+TAIL_FAIR_L = 10.0
+TAIL_T_ROOT = 0.13
+
+
+def tail_core(chord_root, chord_tip, length):
+    """Foam core of a V-tail panel or the fin (NACA 0008), TE at x = 0 (straight TE), root at y = 0."""
+    return _loft([_section("T", chord_root, 0, frac=1.0), _section("T", chord_tip, length, frac=1.0)])
+
+
+def _tail_place(shape, dihedral, sgn):
+    """Local surface frame (x chord with TE at 0, y span, z thickness) -> on top of the tail plug-in:
+    span tilted `dihedral` deg up from horizontal (90 = fin), root on the plug base."""
+    yb = 0.0 if dihedral >= 89 else 8.0
+    zb = math.sqrt((OD / 2 + 1.3) ** 2 - yb ** 2)
+    sh = shape.rotate((0, 0, 0), (1, 0, 0), dihedral).translate((PLUG_X0 + VT_ROOT_C, yb, zb))
+    return sh if sgn > 0 else sh.mirror("XZ")
+
+
+def _tail_fairing(chord_root, chord_tip, span):
+    """Faired socket for one tail surface (NACA 0008 at the end wall, 13% at the root); the foam core
+    glues to its end wall. Placed by the TE, which is straight like the panel."""
+    c_out = chord_root + (chord_tip - chord_root) * TAIL_FAIR_L / span
+    outer, f = faired_root("T", chord_root, c_out, TAIL_FAIR_L, TAIL_T_ROOT, frac=1.0)
+    return f.union(outer.intersect(cq.Workplane("XY").box(400, 4, 60).translate((0, -4, 0))))   # solid foot (glue face on the base)
 
 
 def _plug_base():
@@ -312,26 +395,17 @@ def _plug_base():
     return base
 
 
-def _slot_rib(angle_deg):
-    """Rib on the body top at angle_deg from horizontal (90 = vertical) with a foam slot."""
-    rib = cq.Workplane("XY").box(PLUG_L - 20, 6.4, 9).translate((PLUG_X0 + PLUG_L / 2 + 5, 0, 4.5))
-    slot = cq.Workplane("XY").box(PLUG_L + 2, FOAM_SLOT, 8).translate((PLUG_X0 + PLUG_L / 2, 0, 5.5))
-    r = rib.cut(slot).rotate((0, 0, 0), (1, 0, 0), angle_deg - 90).translate((0, 0, OD / 2 + 0.5))
-    return r
-
-
 def vtail_mount():
     m = _plug_base()
+    f = _tail_fairing(VT_ROOT_C, VT_TIP_C, VT_SPAN)
     for sgn in (1, -1):
-        rib = _slot_rib(90 - VT_DIHEDRAL)
-        if sgn < 0:
-            rib = rib.mirror("XZ")
-        m = m.union(rib.translate((0, sgn * 6, 0)))
-    return m
+        m = m.union(_tail_place(f, VT_DIHEDRAL, sgn))
+    return m.cut(cq.Workplane("YZ").circle(OD / 2 + 0.1).extrude(400))
 
 
 def fin_mount():
-    return _plug_base().union(_slot_rib(90))
+    f = _tail_fairing(FIN_ROOT_C, FIN_TIP_C, FIN_H)
+    return _plug_base().union(_tail_place(f, 90, 1)).cut(cq.Workplane("YZ").circle(OD / 2 + 0.1).extrude(400))
 
 
 def wing_root_horn():
@@ -351,6 +425,15 @@ def wing_panel_outline(kind):
     dx = semi * math.tan(math.radians(le))
     pts = [(0, 0), (root, 0), (dx + tip, semi), (dx, semi)]
     return cq.Workplane("XY").polyline(pts).close()
+
+
+def section_template(kind, chord, frac=0.25, spar=True):
+    """1:1 hot-wire template of an airfoil section (x chord from LE, y up), with the spar hole."""
+    loop = AF.pts(kind)
+    w = cq.Workplane("XY").polyline([(x * chord, z * chord) for x, z in loop[:-1]]).close()
+    if spar:
+        w = w.moveTo(frac * chord, AF.camber_at(kind, frac) * chord).circle(SPAR_D / 2)
+    return w
 
 
 def vtail_outline():
@@ -385,20 +468,26 @@ PARTS = {
     "spacer_20": (lambda: spacer(20.0), LWPLA, 1),
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
     "pivot_frame": (pivot_frame, PLA_SMALL, 1),
-    "wing_root_hub": (wing_root_hub, PLA_SMALL, 2),     # CG in the part's own frame
+    "wing_root_hub": (wing_root_hub, PLA, 2),           # thin shell + screw towers; CG in the part's own frame
+    "wing_root_hub_reflex": (lambda: wing_root_hub("B"), PLA, 2),   # V-tail off (B) wing
+    "wing_core": (wing_core, EPS, 2),                   # hot-wire foam, part's own frame
+    "wing_core_reflex": (lambda: wing_core("B"), EPS, 2),
+    "vtail_core": (lambda: tail_core(VT_ROOT_C + (VT_TIP_C - VT_ROOT_C) * TAIL_FAIR_L / VT_SPAN, VT_TIP_C, VT_SPAN - TAIL_FAIR_L), EPS, 2),
+    "fin_core": (lambda: tail_core(FIN_ROOT_C + (FIN_TIP_C - FIN_ROOT_C) * TAIL_FAIR_L / FIN_H, FIN_TIP_C, FIN_H - TAIL_FAIR_L), EPS, 1),
     "pivot_disc": (pivot_disc, PLA_SMALL, 2),         # flush 20 mm discs, 2 M2 inserts each
     "vtail_mount": (vtail_mount, LWPLA, 1),
     "fin_mount": (fin_mount, LWPLA, 1),
     "guard": (guard, PLA, 1),                     # bench only, not flown
 }
-NOT_FLOWN_TOGETHER = {"guard", "fin_mount"}
+NOT_FLOWN_TOGETHER = {"guard", "fin_mount", "wing_root_hub_reflex"}
+NOT_PRINTED = {"wing_core", "wing_core_reflex", "vtail_core", "fin_core"}
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     lines = ["# Printed parts: mass and CG check\n",
              "Generated by `cad/airframe.py`. Volumes from CAD; densities PLA 1.24, LW-PLA 0.75 g/cm³ [est]. "
-             "Mass column includes the quantity. The guard is bench-only and not in the flying mass.\n",
+             "Mass column includes the quantity. The guard is bench-only and not in the flying mass; foam cores are listed but not in the printed total.\n",
              "| Part | Qty | Material | Volume (cm³) | Mass (g) | CG x (mm) |", "|---|---:|---|---:|---:|---:|"]
     total = 0
     for name, (fn, rho, qty) in PARTS.items():
@@ -406,9 +495,9 @@ def main():
         v = shape.val().Volume() / 1000
         cx = shape.val().Center().x
         m = v * rho * qty
-        if name not in NOT_FLOWN_TOGETHER:
+        if name not in NOT_FLOWN_TOGETHER | NOT_PRINTED:
             total += m
-        mat = {PLA: "PLA", LWPLA: "LW-PLA"}.get(rho, "PLA 25% infill")
+        mat = {PLA: "PLA", LWPLA: "LW-PLA", EPS: "EPS foam 20 kg/m³"}.get(rho, "PLA 25% infill")
         lines.append(f"| {name} | {qty} | {mat} | {v:.1f} | {m:.1f} | {cx:.0f} |")
         cq.exporters.export(shape, str(OUT / f"{name}.stl"), tolerance=0.05, angularTolerance=0.1)
     lines.append(f"| **Total printed (with V-tail)** | | | | **{total:.1f}** | |\n")
@@ -416,9 +505,18 @@ def main():
     tdir.mkdir(exist_ok=True)
     for kind in WINGS:
         cq.exporters.export(wing_panel_outline(kind), str(tdir / "wing_panel_x2.dxf"))
+    for kind, tag in (("A", "naca3409"), ("B", "reflex9")):
+        cq.exporters.export(section_template(kind, wing_chord(OD / 2 + HUB_L)), str(tdir / f"wing_root_{tag}.dxf"))
+        cq.exporters.export(section_template(kind, WINGS["straight"][2]), str(tdir / f"wing_tip_{tag}.dxf"))
+    vt_r = VT_ROOT_C + (VT_TIP_C - VT_ROOT_C) * TAIL_FAIR_L / VT_SPAN
+    cq.exporters.export(section_template("T", vt_r, spar=False), str(tdir / "vtail_root_naca0008.dxf"))
+    cq.exporters.export(section_template("T", VT_TIP_C, spar=False), str(tdir / "vtail_tip_naca0008.dxf"))
+    fin_r = FIN_ROOT_C + (FIN_TIP_C - FIN_ROOT_C) * TAIL_FAIR_L / FIN_H
+    cq.exporters.export(section_template("T", fin_r, spar=False), str(tdir / "fin_root_naca0008.dxf"))
+    cq.exporters.export(section_template("T", FIN_TIP_C, spar=False), str(tdir / "fin_tip_naca0008.dxf"))
     cq.exporters.export(vtail_outline(), str(tdir / "vtail_panel_x2.dxf"))
     cq.exporters.export(fin_outline(), str(tdir / "fin_x1.dxf"))
-    lines.append("Foam cutting templates (1:1 DXF) in `cad/templates/`: wing panel, V-tail panel, fin. "
+    lines.append("Templates (1:1 DXF) in `cad/templates/`: planforms (wing, V-tail, fin) and hot-wire root/tip sections (wing NACA 3409 or 9% reflex, tail NACA 0008). Foam cores: hot-wire cut EPS ~20 kg/m³, LE taped. "
                  "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` + `pivot_frame` (glued in) + `pivot_disc` x2 (flush 20 mm, 2 M2 inserts) + `wing_root_hub` x2 (2 M2 screws each); `spacer_10` x2 + `spacer_20` move the wing in 10 mm steps.")
     Path(__file__).with_name("mass_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

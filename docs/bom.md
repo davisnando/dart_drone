@@ -15,7 +15,8 @@ Masses are what `sizing/budget.py` assumes; replace with scale readings.
 | Wing pushrods | 2 | 1 mm steel, Z-bends, ~25 mm (servo arm to spar horn) | | to buy |
 | Screws | | M2 x 6 (couplers, tail plug-in); 4 x M2 x 12 (wing hubs to discs) | | |
 | Heat-set inserts | 4 | M2, in the two pivot discs | | to buy |
-| Foam | 1 sheet | 3 mm Depron (wing panels + V-tail), packing tape, foam-safe CA | | to buy |
+| Foam | 1 block | EPS ~20 kg/m³ for hot-wire cores (wing NACA 3409 or 9% reflex, tail NACA 0008), LE tape, foam-safe glue | | to buy |
+| Hot wire | 1 | Simple bow or table hot-wire cutter + printed/plywood root and tip templates | | have/make |
 | Motor plate | 1 | 1.5 mm CF plate, glued to the tail face | 2 g | to cut |
 | Camera / VTX | 1 | DJI O4 Air Unit | 9.2 g (spec) | later |
 | Receiver | 1 | ExpressLRS nano | 2 g | to buy |

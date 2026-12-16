@@ -37,7 +37,7 @@ FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 345.0, 100.0, 60.0, 100.0
 TAIL_CLA, ETA_T = 3.0, 0.9
 
 # drag, propulsion
-CF_BODY, CF_WING = 0.009, 0.012
+CF_BODY, CF_WING = 0.009, 0.0085   # wing/tail: smooth 8-9% airfoil foam cores at Re 50-90k (was 0.012 for flat Depron)
 CD_EXTRA_AREA = 0.0008    # camera face, antennas, stopped prop, root hubs (guess)
 ETA_PROP_CRUISE, ETA_DRIVE, USABLE, MANEUVER = 0.55, 0.80, 0.75, 1.3
 PACK_MAH, PACK_G = 300, 26.0   # 3S 300 mAh (recommended cut to stay under 250 g; 450 mAh pack is ~38 g)
@@ -62,10 +62,10 @@ class Config:
 # Nando 2026-12-16 21:09: straight wing, smaller (sweep dropped). 600 mm is about the smallest that still
 # hand-launches and glides well: below ~5.5 dm² stall passes ~8.5 m/s (see the size sweep in BUDGET.md §2).
 CONFIGS = [
-    Config("A: straight wing + V-tail", 0, 600, 120, 90, 1.0, 5.5, 0.75, "vtail", 0.08,
-           "3 mm Depron, ~5% camber"),
-    Config("B: straight wing, V-tail off (fin only)", 0, 600, 120, 90, 0.8, 5.2, 0.72, "fin", 0.05,
-           "3 mm Depron, reflexed plate (Cm0 ≥ +0.02)"),
+    Config("A: straight wing + V-tail", 0, 600, 120, 90, 1.1, 5.7, 0.78, "vtail", 0.08,
+           "NACA 3409, hot-wire EPS core"),
+    Config("B: straight wing, V-tail off (fin only)", 0, 600, 120, 90, 0.9, 5.5, 0.75, "fin", 0.05,
+           "9% reflex (Cm0 +0.02), hot-wire EPS core"),
 ]
 SIZE_SWEEP = [(760, 130, 95), (700, 125, 95), (650, 120, 90), (600, 120, 90), (550, 110, 80), (500, 100, 75)]
 
@@ -94,11 +94,11 @@ def tail_geom(c: Config):
         sh = area * math.cos(math.radians(VT_DIHEDRAL)) ** 2
         sv = area * math.sin(math.radians(VT_DIHEDRAL)) ** 2
         x_ac = VT_ROOT_LE + 0.25 * mac + 5
-        mass = area * 100 * 0.99 + 1.0 + cad_masses()["vtail_mount"][0]   # foam + glue + printed plug-in mount
+        mass = cad_masses()["vtail_core"][0] + 0.8 + cad_masses()["vtail_mount"][0]   # NACA 0008 foam cores + tape + faired mount
         return dict(area=area, sh=sh, sv=sv, x_ac=x_ac, mass=mass)
     area = FIN_H * (FIN_ROOT_C + FIN_TIP_C) / 2 * 1e-6
     mac = 2 / 3 * FIN_ROOT_C * (1 + FIN_TIP_C / FIN_ROOT_C + (FIN_TIP_C / FIN_ROOT_C) ** 2) / (1 + FIN_TIP_C / FIN_ROOT_C)
-    return dict(area=area, sh=0.0, sv=area, x_ac=FIN_ROOT_LE + 0.25 * mac + 8, mass=area * 100 * 0.99 + 0.5 + cad_masses()["fin_mount"][0])
+    return dict(area=area, sh=0.0, sv=area, x_ac=FIN_ROOT_LE + 0.25 * mac + 8, mass=cad_masses()["fin_core"][0] + 0.4 + cad_masses()["fin_mount"][0])
 
 
 # ---------------------------------------------------------------- parts
@@ -148,12 +148,12 @@ def parts(c: Config, x_ac, batt_x):
         ("Prop 5in, rigid hinged swashplateless hub", 6.0, PROP_X, "guess", ""),
         ("Pivot frame (CAD) + 4 brass bushings", cadp("pivot_frame")[0] + 1.2, x_saddle, "est", "glued in the wing section"),
         ("Pivot discs x2, 20 mm flush (CAD) + 4 M2 heat-set inserts", cadp("pivot_disc")[0] + 4 * 0.25, x_saddle, "est", ""),
-        ("Wing root hubs x2 (CAD) + 4 M2 x 12 screws", cadp("wing_root_hub")[0] + 4 * 0.35, x_saddle, "est", "Nando's rocket-fin style joint"),
+        ("Wing root fairings/hubs x2 (CAD, PLA shell) + 4 M2 x 12 screws", cadp("wing_root_hub" if c.tail == "vtail" else "wing_root_hub_reflex")[0] + 4 * 0.35, x_saddle, "est", "blend the 20 mm disc into the airfoil"),
         ("Servo pushrods x2, 1 mm steel", 1.0, x_saddle, "est", ""),
         ("Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides", 10.0, x_saddle, "est", ""),
-        ("Wing spars x2 + pivot half-shafts x2, CF tube 4x2 mm", (2 * (c.span / 2 - 10) / 1000 * 0.5 + 2 * 0.02) * 14.6, (x_saddle + x_ac) / 2, "est", "spar to 50% semi-span + 20 mm half-shafts, 14.6 g/m"),
-        (f"Wing panels x2 ({panel_area_dm2:.1f} dm²), {c.airfoil}", panel_area_dm2 * 0.99 * 1.2, x_ac + 0.1 * w["mac"], "est",
-         "0.99 g/dm² + 20% tape/glue"),
+        ("Wing spars x2 + pivot half-shafts x2, CF tube 4x2 mm", (2 * (c.span / 2 - 10) / 1000 * 0.35 + 2 * 0.02) * 14.6, (x_saddle + x_ac) / 2, "est", "spar to 35% semi-span (the airfoil core carries the rest) + 20 mm half-shafts, 14.6 g/m"),
+        (f"Wing cores x2 ({panel_area_dm2:.1f} dm²), {c.airfoil}", cadp("wing_core" if c.tail == "vtail" else "wing_core_reflex")[0] + 2.0, x_ac + 0.1 * w["mac"], "est",
+         "EPS 20 kg/m³ (CAD volume) + 2 g LE tape/glue"),
         ("V-tail panels + plug-in mount" if c.tail == "vtail" else "Fin + plug-in mount", t["mass"], t["x_ac"], "est", ""),
     ]
     return rows
@@ -289,7 +289,7 @@ def main():
         return f"~{PACK_WH*USABLE/p*60:.0f} min ({p:.0f} W avg)"
     row(f"Flight time, 3S {PACK_MAH} (guess-heavy)", ftime)
     row("Pitch trim with the motor off", lambda c, g, r: "V-tail trim tabs" if c.tail == "vtail"
-        else "reflex in the panels only (tailless plank)")
+        else "reflex airfoil only (tailless plank)")
     w_("")
 
     w_("## 2. How small can the wing be?\n")

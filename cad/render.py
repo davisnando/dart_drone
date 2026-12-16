@@ -30,30 +30,30 @@ FOAM_T = 3.0
 Z_SPAR = 0.0   # mid-wing
 
 
+KIND = "A" if cfg.tail == "vtail" else "B"
+
+
 def wing_panel(sgn):
-    span, root, tip, le = af.WINGS["straight"]
-    y0 = af.OD / 2 + 12
-    y1 = span / 2
-    pts = [(XS - 0.25 * root, y0), (XS + 0.75 * root, y0), (XS + 0.75 * tip, y1), (XS - 0.25 * tip, y1)]
-    p = cq.Workplane("XY").polyline(pts).close().extrude(FOAM_T).translate((0, 0, Z_SPAR - FOAM_T / 2))
-    hub = af.wing_root_hub().translate((XS, af.OD / 2, 0))
+    """Airfoil foam core + root fairing/hub + flush disc, one half."""
+    core = af.wing_core(KIND).translate((XS, af.OD / 2 + af.HUB_L, 0))
+    hub = af.wing_root_hub(KIND).translate((XS, af.OD / 2, 0))
     disc = af.pivot_disc().translate((XS, af.OD / 2, 0))
-    p = p.union(hub).union(disc)
+    p = core.union(hub).union(disc)
     return p if sgn > 0 else p.mirror("XZ")
 
 
+def _tail_core(cr, ct, span, dihedral, sgn):
+    c0 = cr + (ct - cr) * af.TAIL_FAIR_L / span
+    core = af.tail_core(c0, ct, span - af.TAIL_FAIR_L).translate((0, af.TAIL_FAIR_L, 0))
+    return af._tail_place(core, dihedral, sgn)
+
+
 def vtail_panel(sgn):
-    pts = [(af.PLUG_X0, 0), (af.PLUG_X0 + af.VT_ROOT_C, 0), (af.PLUG_X0 + af.VT_ROOT_C, af.VT_SPAN),
-           (af.PLUG_X0 + af.VT_ROOT_C - af.VT_TIP_C, af.VT_SPAN)]
-    p = cq.Workplane("XZ").polyline(pts).close().extrude(FOAM_T / 2, both=True)
-    p = p.rotate((0, 0, 0), (1, 0, 0), -sgn * (90 - af.VT_DIHEDRAL)).translate((0, sgn * 6, af.OD / 2 + 4))
-    return p
+    return _tail_core(af.VT_ROOT_C, af.VT_TIP_C, af.VT_SPAN, af.VT_DIHEDRAL, sgn)
 
 
 def fin_panel():
-    pts = [(af.PLUG_X0, 0), (af.PLUG_X0 + af.FIN_ROOT_C, 0), (af.PLUG_X0 + af.FIN_ROOT_C, af.FIN_H),
-           (af.PLUG_X0 + af.FIN_ROOT_C - af.FIN_TIP_C, af.FIN_H)]
-    return cq.Workplane("XZ").polyline(pts).close().extrude(FOAM_T / 2, both=True).translate((0, 0, af.OD / 2 + 4))
+    return _tail_core(af.FIN_ROOT_C, af.FIN_TIP_C, af.FIN_H, 90, 1)
 
 
 def motor_and_prop():
@@ -154,7 +154,7 @@ def detail():
         disc = af.pivot_disc().translate((XS, af.OD / 2, 0))
         shaft = cq.Workplane("XZ").circle(2.0).extrude(-12).translate((XS, 0, 0)).translate((0, 0, 0))
         ex = 30 if sgn > 0 else 0
-        hub = af.wing_root_hub().translate((XS, af.OD / 2 + ex, 0))
+        hub = af.wing_root_hub(KIND).translate((XS, af.OD / 2 + ex, 0))
         for shp, col in ((disc, "#fdcb6e"), (hub, "#5aa9e6"), (shaft, "#111111")):
             items.append((shp if sgn > 0 else shp.mirror("XZ"), col))
     fig = plt.figure(figsize=(9, 6.5))
@@ -166,7 +166,7 @@ def detail():
     ax.set_box_aspect((120, 140, 60), zoom=1.25)
     fig.suptitle("Wing section cut-away: 20 mm discs (yellow) flush in the body sides on short shafts in the frame (green);\n"
                  "servos on their sides one behind the other, pushrods (red) to the horns on the discs.\n"
-                 "Each wing root hub (blue) bolts to its disc with 2 M2 screws (right wing shown unbolted)", fontsize=10)
+                 "Each wing root fairing (blue) covers its disc and bolts on with 2 M2 screws (right wing shown unbolted)", fontsize=10)
     out = HERE / "render_wing_detail.png"
     fig.savefig(out, dpi=130)
     print(out)
