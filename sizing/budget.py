@@ -35,17 +35,17 @@ PARTS = [
     ("VTX antenna", 1.0, 40, "est", ""),
     ("Fin servos x2 (micro, ~4 g)", 8.0, 55, "est", "pick a metal-gear 3.7-4.3 g digital servo"),
     ("Fins x2 (CAD, 1.6 mm PLA)", 5.5, 60, "est", "40 x 40 mm (decided), printed/CF plate"),
-    ("Battery 2S1P 18650 Li-ion + leads", 97.0, 110, "est", "2 x ~46 g cell (e.g. 2.8-3 Ah high-drain) + 5 g leads"),
+    ("Battery 4S 450 mAh LiPo + leads", 58.0, 115, "est", "4S suits a ~1400 KV motor; 3S 650 (~58 g) if KV ~1900"),
     ("FC + FOC ESC board 40x40", 12.0, 175, "guess", "weigh Nando's board"),
     ("ELRS receiver + antenna", 2.0, 200, "est", ""),
     ("GPS M10 mini", 5.0, 205, "est", "optional; useful for logging and position hold"),
     ("Nose + servo cradle (CAD, PLA)", 23.2, 45, "est", "cad/mass_report.md"),
-    ("Battery bay (CAD, LW-PLA)", 12.3, 120, "est", "cad/mass_report.md"),
+    ("Battery bay (CAD, LW-PLA)", 11.0, 120, "est", "cad/mass_report.md"),
     ("Electronics bay (CAD, LW-PLA)", 10.7, 203, "est", "cad/mass_report.md"),
-    ("Tail + motor mount (CAD, PLA)", 12.7, 275, "est", "cad/mass_report.md"),
+    ("Tail + motor mount (CAD, PLA)", 17.3, 281, "est", "cad/mass_report.md"),
     ("Wiring, connectors, screws", 10.0, 170, "guess", ""),
     ("Motor angle sensor board", 2.0, 300, "guess", ""),
-    ("Motor: standard 5\" quad motor (2306 class)", 32.0, 312, "est", "Nando: standard quad motor; model TBC. 2S needs ~2900 KV"),
+    ("Motor 3505 (pancake, bell ~42 mm)", 45.0, 308, "est", "Nando: 3505; mass and KV TBC from the chosen model"),
     ("Folding hinged prop 5in + hub", 6.0, 328, "guess", "blade hinge doubles as swashplateless hinge"),
     ("Prop guard ring (test phases)", 8.1, 320, "est", "CAD; removed for tube flights"),
 ]
@@ -56,9 +56,9 @@ BATTERIES = [
     ("3S 650 mAh LiPo", 11.1, 0.65, 58),
     ("4S 450 mAh LiPo", 14.8, 0.45, 58),
 ]
-BASE_BATTERY = BATTERIES[0]
+BASE_BATTERY = BATTERIES[2]
 
-PROPS_IN = [3, 4, 5, 6]   # prop diameters to compare (folded blades must fit the tube length)
+PROPS_IN = [4, 5, 6, 7]   # prop diameters to compare (folded blades must fit the tube length)
 
 
 def hover(mass_g, d_in):
@@ -135,8 +135,8 @@ def main():
         h = hover(total, d)
         w(f"| {d}\" | {h['p_elec']:.0f} | {h['rpm']:.0f} | {h['q']:.4f} | " + " | ".join(rows) + " |")
     w("")
-    w("Takeaways: the biggest folding prop that fits is worth it, and Li-ion beats LiPo for endurance here because "
-      "the current is low (~6 A on 2S). These hover times are optimistic: add climbs, control activity and cold, "
+    w("Takeaways: the biggest folding prop that fits is worth it. A 2S Li-ion pack would give the longest time "
+      "but is ~40 g heavier, which the 3505 motor no longer leaves room for. These hover times are optimistic: add climbs, control activity and cold, "
       "and plan on roughly 60-70% of them until measured on the thrust stand.\n")
     w("## Roll: motor torque vs front fins\n")
     q = h5['q']

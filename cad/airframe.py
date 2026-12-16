@@ -39,16 +39,18 @@ SERVO_L, SERVO_W, SERVO_H = 22.0, 10.0, 17.0   # length along x, width, height (
 FIN_X = 58.0         # fin hinge line station
 FIN_SPAN, FIN_CHORD, FIN_T = 40.0, 40.0, 1.6    # 40x40 decided; 1.6 mm printed plate
 
-# battery: 18650 cells
-CELL_D, CELL_L = 18.6, 65.5
+# battery: 4S 450 mAh LiPo pack ~ 60 x 30 x 16 mm [est], strapped to a floor
+PACK_L, PACK_W, PACK_H = 62.0, 31.0, 17.0
 
 # board: 40x40 FC/ESC, 1.6 mm PCB, mounted lengthwise on the centre plane
 PCB_W, PCB_T = 40.0, 1.6
 RAIL_SLOT = PCB_T + 0.3
 
-# motor: standard 5" quad motor (2207/2306 class), M3 on 16x16 [est; Nando to confirm model]
-MOTOR_PATTERN = 16.0
-MOTOR_CENTER_HOLE = 8.0
+# motor: 3505 (35 mm stator, 5 mm stack) [Nando's choice]. Bell ~42 mm OD [est],
+# mount M3 on 19x19 [guess; set from the chosen motor's drawing]
+MOTOR_BELL_D = 42.0
+MOTOR_PATTERN = 19.0
+MOTOR_CENTER_HOLE = 10.0
 M3_CLEAR = 3.2
 MOUNT_T = 3.0
 
@@ -118,19 +120,17 @@ def nose():
 
 def battery_bay():
     b = tube(NOSE_END, BATT_END)
-    # cell cradle ribs: two saddles holding the cells side by side along y, centred on z=0
-    for x in (NOSE_END + 12, BATT_END - 12):
-        rib = cq.Workplane("YZ").workplane(offset=x).circle(ID / 2).extrude(3)
-        for s in (1, -1):
-            rib = rib.cut(cq.Workplane("YZ").workplane(offset=x - 1).center(s * CELL_D / 2, 0)
-                          .circle(CELL_D / 2 + 0.2).extrude(5))
-        # wire pass
-        rib = rib.cut(cq.Workplane("YZ").workplane(offset=x - 1).center(0, ID / 2 - 3).rect(14, 5).extrude(5))
-        rib = rib.cut(cq.Workplane("YZ").workplane(offset=x - 1).center(0, -(ID / 2 - 3)).rect(14, 5).extrude(5))
-        b = b.union(rib)
+    # flat floor just below the axis that the pack sits on, with two strap slots
+    floor_z = -PACK_H / 2 - 1.0
+    chord = 2 * math.sqrt((ID / 2) ** 2 - floor_z ** 2)
+    floor = cq.Workplane("XY").box(BATT_END - NOSE_END - 2 * COUPLER_L, chord + 1, 1.5).translate(
+        ((NOSE_END + BATT_END) / 2, 0, floor_z - 0.75)).intersect(tube(NOSE_END, BATT_END, ID + 0.5, 0.01))
+    for x in (NOSE_END + 25, BATT_END - 25):
+        floor = floor.cut(cq.Workplane("XY").box(4, 22, 4).translate((x, 0, floor_z - 0.75)))
+    b = b.union(floor)
     b = b.cut(screw_holes(NOSE_END + COUPLER_L / 2))
-    # battery hatch: 50 x 24 opening on top, closed by a printed cover with tape/strap
-    hatch = cq.Workplane("XY").box(CELL_L - 15, 26, OD).translate(((NOSE_END + BATT_END) / 2, 0, OD / 2))
+    # top hatch to load the pack
+    hatch = cq.Workplane("XY").box(PACK_L - 10, 26, OD).translate(((NOSE_END + BATT_END) / 2, 0, OD / 2))
     b = b.cut(hatch)
     b = b.union(coupler(BATT_END))
     return b
@@ -157,13 +157,13 @@ def tail():
     # tail tapers to the motor: full OD to ~30 mm at the motor face
     L = TAIL_END - ELEC_END
     prof = (cq.Workplane("XY").moveTo(ELEC_END, 0).lineTo(ELEC_END, OD / 2)
-            .lineTo(ELEC_END + 25, OD / 2)
-            .spline([(TAIL_END - 15, 18.0), (TAIL_END, 15.0)], includeCurrent=True)
+            .lineTo(TAIL_END - 12, OD / 2)
+            .lineTo(TAIL_END, MOTOR_BELL_D / 2)
             .lineTo(TAIL_END, 0).close())
     outer = prof.revolve(360, (0, 0, 0), (1, 0, 0))
     inner = (cq.Workplane("XY").moveTo(ELEC_END - 1, 0).lineTo(ELEC_END - 1, ID / 2)
-             .lineTo(ELEC_END + 25, ID / 2)
-             .spline([(TAIL_END - 15, 18.0 - WALL), (TAIL_END - MOUNT_T, 15.0 - WALL)], includeCurrent=True)
+             .lineTo(TAIL_END - 12, ID / 2)
+             .lineTo(TAIL_END - MOUNT_T, MOTOR_BELL_D / 2 - WALL - 1)
              .lineTo(TAIL_END - MOUNT_T, 0).close().revolve(360, (0, 0, 0), (1, 0, 0)))
     t = outer.cut(inner)
     # motor mount face: centre hole + 4x M2 on the pattern
@@ -175,7 +175,7 @@ def tail():
                               .circle(M3_CLEAR / 2).extrude(MOUNT_T + 1))
     t = t.cut(face)
     # motor wire + sensor cable pass
-    t = t.cut(cq.Workplane("YZ").workplane(offset=TAIL_END - MOUNT_T - 0.5).center(0, 0).rect(3, 12).extrude(MOUNT_T + 1))
+    t = t.cut(cq.Workplane("YZ").workplane(offset=TAIL_END - MOUNT_T - 0.5).center(0, 0).rect(4, 16).extrude(MOUNT_T + 1))
     t = t.cut(screw_holes(ELEC_END + COUPLER_L / 2))
     # three bosses for the guard struts
     for i in range(3):
