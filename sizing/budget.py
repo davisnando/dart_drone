@@ -34,17 +34,20 @@ PARTS = [
     ("Camera + VTX: DJI O4 Air Unit", 9.2, 15, "spec", "8.2 g, 9.2 g with lens mount; dji.com/o4-air-unit/specs"),
     ("VTX antenna", 1.0, 40, "est", ""),
     ("Fin servos x2 (micro, ~4 g)", 8.0, 55, "est", "pick a metal-gear 3.7-4.3 g digital servo"),
-    ("Fins x2 + folding hinges", 4.0, 60, "guess", "40 x 40 mm (decided), printed/CF plate"),
+    ("Fins x2 (CAD, 1.6 mm PLA)", 5.5, 60, "est", "40 x 40 mm (decided), printed/CF plate"),
     ("Battery 2S1P 18650 Li-ion + leads", 97.0, 110, "est", "2 x ~46 g cell (e.g. 2.8-3 Ah high-drain) + 5 g leads"),
     ("FC + FOC ESC board 40x40", 12.0, 175, "guess", "weigh Nando's board"),
     ("ELRS receiver + antenna", 2.0, 200, "est", ""),
     ("GPS M10 mini", 5.0, 205, "est", "optional; useful for logging and position hold"),
-    ("Body shell, nose, bulkheads", 40.0, 170, "guess", "LW-PLA ~0.8 mm wall; weigh first print"),
+    ("Nose + servo cradle (CAD, PLA)", 23.2, 45, "est", "cad/mass_report.md"),
+    ("Battery bay (CAD, LW-PLA)", 12.3, 120, "est", "cad/mass_report.md"),
+    ("Electronics bay (CAD, LW-PLA)", 10.7, 203, "est", "cad/mass_report.md"),
+    ("Tail + motor mount (CAD, PLA)", 12.7, 275, "est", "cad/mass_report.md"),
     ("Wiring, connectors, screws", 10.0, 170, "guess", ""),
     ("Motor angle sensor board", 2.0, 300, "guess", ""),
-    ("Motor 2004-class ~3000 KV", 20.0, 312, "est", "2S needs ~2900 KV for ~15.7k rpm loaded"),
+    ("Motor: standard 5\" quad motor (2306 class)", 32.0, 312, "est", "Nando: standard quad motor; model TBC. 2S needs ~2900 KV"),
     ("Folding hinged prop 5in + hub", 6.0, 328, "guess", "blade hinge doubles as swashplateless hinge"),
-    ("Prop guard ring (test phases)", 8.0, 328, "guess", "removed for tube flights"),
+    ("Prop guard ring (test phases)", 8.1, 320, "est", "CAD; removed for tube flights"),
 ]
 
 # battery options: (name, nominal V, Ah, mass g incl. leads)
@@ -111,7 +114,7 @@ def main():
         w(f"| {name} | {m:.1f} | {x} | {src} | {note} |")
     w(f"| **Total** | **{total:.1f}** | **CG {cg:.0f}** | | |\n")
     w(f"- Margin to {MASS_LIMIT} g: **{margin:.1f} g** ({margin/MASS_LIMIT*100:.0f}%). "
-      f"Without the test prop guard: {margin+8:.1f} g.")
+      f"Without the test prop guard: {margin+8.1:.1f} g.")
     guess = sum(p[1] for p in PARTS if p[3] == 'guess')
     w(f"- {guess:.0f} g of the total is still a guess. Weigh the board and the first printed body first.")
     w(f"- CG at {cg:.0f} mm of a {BODY_LEN*1000:.0f} mm body. Thrust-vector lever arm (CG to prop): "

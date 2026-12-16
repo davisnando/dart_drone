@@ -11,50 +11,53 @@ Source labels: **spec** = datasheet, **est** = estimated from similar parts, **g
 | Camera + VTX: DJI O4 Air Unit | 9.2 | 15 | spec | 8.2 g, 9.2 g with lens mount; dji.com/o4-air-unit/specs |
 | VTX antenna | 1.0 | 40 | est |  |
 | Fin servos x2 (micro, ~4 g) | 8.0 | 55 | est | pick a metal-gear 3.7-4.3 g digital servo |
-| Fins x2 + folding hinges | 4.0 | 60 | guess | 40 x 40 mm (decided), printed/CF plate |
+| Fins x2 (CAD, 1.6 mm PLA) | 5.5 | 60 | est | 40 x 40 mm (decided), printed/CF plate |
 | Battery 2S1P 18650 Li-ion + leads | 97.0 | 110 | est | 2 x ~46 g cell (e.g. 2.8-3 Ah high-drain) + 5 g leads |
 | FC + FOC ESC board 40x40 | 12.0 | 175 | guess | weigh Nando's board |
 | ELRS receiver + antenna | 2.0 | 200 | est |  |
 | GPS M10 mini | 5.0 | 205 | est | optional; useful for logging and position hold |
-| Body shell, nose, bulkheads | 40.0 | 170 | guess | LW-PLA ~0.8 mm wall; weigh first print |
+| Nose + servo cradle (CAD, PLA) | 23.2 | 45 | est | cad/mass_report.md |
+| Battery bay (CAD, LW-PLA) | 12.3 | 120 | est | cad/mass_report.md |
+| Electronics bay (CAD, LW-PLA) | 10.7 | 203 | est | cad/mass_report.md |
+| Tail + motor mount (CAD, PLA) | 12.7 | 275 | est | cad/mass_report.md |
 | Wiring, connectors, screws | 10.0 | 170 | guess |  |
 | Motor angle sensor board | 2.0 | 300 | guess |  |
-| Motor 2004-class ~3000 KV | 20.0 | 312 | est | 2S needs ~2900 KV for ~15.7k rpm loaded |
+| Motor: standard 5" quad motor (2306 class) | 32.0 | 312 | est | Nando: standard quad motor; model TBC. 2S needs ~2900 KV |
 | Folding hinged prop 5in + hub | 6.0 | 328 | guess | blade hinge doubles as swashplateless hinge |
-| Prop guard ring (test phases) | 8.0 | 328 | guess | removed for tube flights |
-| **Total** | **224.2** | **CG 156** | | |
+| Prop guard ring (test phases) | 8.1 | 320 | est | CAD; removed for tube flights |
+| **Total** | **256.7** | **CG 156** | | |
 
-- Margin to 250 g: **25.8 g** (10%). Without the test prop guard: 33.8 g.
-- 82 g of the total is still a guess. Weigh the board and the first printed body first.
+- Margin to 250 g: **-6.7 g** (-3%). Without the test prop guard: 1.4 g.
+- 30 g of the total is still a guess. Weigh the board and the first printed body first.
 - CG at 156 mm of a 330 mm body. Thrust-vector lever arm (CG to prop): **174 mm**. A long arm gives the prop cyclic more pitch/yaw authority.
 
 ## Hover / thrust-borne power vs prop size
 
-No wings, so the prop carries the full weight (2.20 N) all flight; forward flight costs about the same as hover (body drag at 15 m/s is ~0.1 N, small next to the weight).
+No wings, so the prop carries the full weight (2.52 N) all flight; forward flight costs about the same as hover (body drag at 15 m/s is ~0.1 N, small next to the weight).
 
 Assumptions: FM 0.55, drive efficiency 0.8, CT 0.1, body blocks the centre of the disk, 75% usable battery energy.
 
 | Prop | Elec. power (W) | rpm | Torque on body (N·m) | 2S1P 18650 Li-ion 2.8 Ah (min) | 3S 650 mAh LiPo (min) | 4S 450 mAh LiPo (min) |
 |---|---:|---:|---:|---:|---:|---:|
-| 3" | 88 | 43785 | 0.0153 | 10 | 5 | 5 |
-| 4" | 59 | 24629 | 0.0183 | 15 | 7 | 7 |
-| 5" | 45 | 15763 | 0.0219 | 20 | 10 | 9 |
-| 6" | 37 | 10946 | 0.0257 | 25 | 12 | 11 |
+| 3" | 108 | 46851 | 0.0176 | 8 | 4 | 4 |
+| 4" | 72 | 26354 | 0.0210 | 13 | 6 | 5 |
+| 5" | 55 | 16866 | 0.0251 | 16 | 8 | 7 |
+| 6" | 45 | 11713 | 0.0294 | 20 | 9 | 9 |
 
 Takeaways: the biggest folding prop that fits is worth it, and Li-ion beats LiPo for endurance here because the current is low (~6 A on 2S). These hover times are optimistic: add climbs, control activity and cold, and plan on roughly 60-70% of them until measured on the thrust stand.
 
 ## Roll: motor torque vs front fins
 
-Motor reaction torque at hover with a 5" prop: **0.022 N·m**. Body roll inertia (rough): 3.8e-05 kg·m², so with nothing resisting, the body would reach 10 rev/s in 109 ms.
+Motor reaction torque at hover with a 5" prop: **0.025 N·m**. Body roll inertia (rough): 4.3e-05 kg·m², so with nothing resisting, the body would reach 10 rev/s in 109 ms.
 
 Airspeed at which two fins at full differential deflection cancel that torque:
 
 | Fin size (span x chord) | Roll-lock speed |
 |---|---:|
-| 25 x 25 mm | 35 m/s (126 km/h) |
-| 40 x 40 mm | 20 m/s (72 km/h) |
-| 50 x 40 mm | 17 m/s (61 km/h) |
-| 60 x 50 mm | 13 m/s (47 km/h) |
+| 25 x 25 mm | 38 m/s (135 km/h) |
+| 40 x 40 mm | 21 m/s (77 km/h) |
+| 50 x 40 mm | 18 m/s (65 km/h) |
+| 60 x 50 mm | 14 m/s (50 km/h) |
 
 Below that speed the body spins. The front fins sit outside the prop wash, so at launch and in hover they give almost no counter-torque and the body spins continuously (the reference single-prop drone spins constantly even with anti-torque vanes). The ArduPilot fork already handles a spinning body, but live FPV will be unusable while spinning; recordings can be stabilised afterwards only at low spin rates.
 
@@ -69,10 +72,10 @@ With no altitude limit the drone can free-fall from up to 120 m. Impact estimate
 
 | Height | Falls nose/tail first (Cd 0.5, frontal) | Falls tumbling (Cd 1.0, side) |
 |---|---:|---:|
-| 2 m | 6 m/s, 4 J | 6 m/s, 4 J |
-| 10 m | 14 m/s, 22 J | 12 m/s, 15 J |
-| 30 m | 23 m/s, 62 J | 15 m/s, 24 J |
-| 60 m | 32 m/s, 116 J | 15 m/s, 26 J |
-| 120 m | 43 m/s, 203 J | 15 m/s, 27 J |
+| 2 m | 6 m/s, 5 J | 6 m/s, 5 J |
+| 10 m | 14 m/s, 25 J | 12 m/s, 18 J |
+| 30 m | 24 m/s, 71 J | 15 m/s, 31 J |
+| 60 m | 32 m/s, 134 J | 16 m/s, 34 J |
+| 120 m | 43 m/s, 240 J | 16 m/s, 35 J |
 
 A slim dart keeps accelerating where a quadcopter would tumble slowly. Above a few tens of metres an immediate motor cut gives an impact of tens to hundreds of joules, enough to hurt someone. Flagged to requirements.
