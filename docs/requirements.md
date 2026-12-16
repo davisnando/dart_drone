@@ -18,6 +18,11 @@ v2 is a conventional small camera plane.
 - Fixed V-tail ahead of the prop for passive stability; elevators on one servo (pending Nando's choice).
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw help under power.
 
+## Motor
+- Keep the 3505 (Nando 2026-12-16, over a ~27 g motor). Estimated 249 g with ~1 g margin and the battery pushed into the
+  nose for CG. The 250 g limit stays hard: if the weighed parts come in heavy, cut mass elsewhere (lighter pack, thinner
+  prints, no GPS-less extras) or revisit the motor; the limit is not relaxed.
+
 ## Rules
 - Norway / EASA open A1 sub-250 g: operator registration (camera), max 120 m, VLOS (FPV needs an observer).
 
