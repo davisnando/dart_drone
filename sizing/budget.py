@@ -44,7 +44,7 @@ VT_ROOT_C, VT_TIP_C, VT_SPAN = 115.0, 90.0, 195.0  # per panel, span measured al
 TAIL_DIHEDRAL = 35.0 # deg from horizontal, from atan(sqrt(Sv/Sh)) below
 TAIL_CLA = 3.0       # 1/rad, low aspect ratio panel (est)
 ETA_T = 0.9          # tail dynamic pressure ratio (est; prop wash raises it under power)
-ELEVATOR = True      # one servo driving both V-tail elevators together (pitch only). See decision.
+ELEVATOR = False      # Nando 2026-12-16: no elevator; pitch from prop cyclic + wing panels
 ELEV_TAU = 0.5       # flap effectiveness for a ~35% chord elevator (est)
 
 # drag build-up (est)

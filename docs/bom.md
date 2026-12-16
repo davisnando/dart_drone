@@ -10,7 +10,6 @@ Masses are what `sizing/budget.py` assumes; replace with scale readings.
 | Prop | 1 | 5" 2-blade on the rigid hinged swashplateless hub | 6 g (guess) | reuse/print |
 | Battery | 1 | 3S 450 mAh LiPo | ~38 g | to buy |
 | Wing servos | 2 | 5 g class digital, metal gear, ≥1.5 kg·cm, holds position on signal loss | 5 g | to buy |
-| Elevator servo | 1 | 4 g digital | 4 g | to buy |
 | Wing spars | 2 | Carbon tube 4 x 2 mm, 300 mm | 4.4 g | to buy |
 | Spar bushings | 4 | Brass tube 5 x 4.1 mm, 6 mm long, pressed into the wing section | | to buy |
 | Pushrods | 2 | 0.8 mm carbon rod in PTFE tube, Z-bends | | to buy |

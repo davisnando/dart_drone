@@ -17,13 +17,13 @@ Target: wing loading ≈ 30 g/dm² (typical small FPV plane: 20-35 g/dm²) so th
 | Wing area S | 8.55 dm² | b·(c_r+c_t)/2 |
 | Aspect ratio | 6.8 | b²/S |
 | Mean aero chord | 113 mm | ⅔·c_r·(1+λ+λ²)/(1+λ) |
-| Wing loading | 29.1 g/dm² | m/S |
+| Wing loading | 28.4 g/dm² | m/S |
 | Lift slope | 4.09 /rad | a₀/(1+a₀/(π e AR)), a₀ = 5.5 (est) |
 | CL max | 1.0 | est, 5% cambered thin plate, Re ≈ 70k at 9 m/s |
-| **Stall speed** | **6.8 m/s (25 km/h)** | √(2W/(ρ S CL_max)) |
-| Hand-launch speed needed (1.3 V_s) | 8.9 m/s | a firm overhand throw is 8-12 m/s |
+| **Stall speed** | **6.7 m/s (24 km/h)** | √(2W/(ρ S CL_max)) |
+| Hand-launch speed needed (1.3 V_s) | 8.8 m/s | a firm overhand throw is 8-12 m/s |
 
-Wing panel construction: 3 mm Depron with a ~5% camber bent in, packing tape on the leading edge, each panel glued to its own 4x2 mm carbon tube spar at 25% chord. The spar passes through two bushings in the wing section of the body and carries the panel's whole lift into the body; the servo turns the spar through a printed horn. Spar check at 4 g: root moment ≈ 0.77 N·m, stress ≈ 130 MPa vs ~600 MPa for pultruded carbon tube (factor ~5).
+Wing panel construction: 3 mm Depron with a ~5% camber bent in, packing tape on the leading edge, each panel glued to its own 4x2 mm carbon tube spar at 25% chord. The spar passes through two bushings in the wing section of the body and carries the panel's whole lift into the body; the servo turns the spar through a printed horn. Spar check at 4 g: root moment ≈ 0.75 N·m, stress ≈ 127 MPa vs ~600 MPa for pultruded carbon tube (factor ~5).
 
 ## 2. Tail sizing and stability
 
@@ -51,14 +51,14 @@ Pitching moments at 10 m/s cruise (q = 61 Pa):
 |---|---:|---|
 | Wing panels together, ±5° | 5.7 mN·m | small: the wing pivots sit only 3 mm ahead of the CG, so turning both panels mostly changes lift (speed/climb), not pitch attitude |
 | Elevator on both V-tail panels, ±15° | 74 mN·m | needs 1 servo; works with the motor off |
-| Prop cyclic at cruise thrust (0.34 N), 10° tilt | 13.7 mN·m | thrust is only ~1/7 of weight in cruise, so cyclic is weak in flight |
+| Prop cyclic at cruise thrust (0.34 N), 10° tilt | 13.6 mN·m | thrust is only ~1/7 of weight in cruise, so cyclic is weak in flight |
 | Prop cyclic at launch thrust (~4 N), 10° tilt | 161 mN·m | strong during the launch climb only; zero with the motor off |
 | Roll: panels differential, ±3° | 103 mN·m | vs motor torque ≈ 4.9 mN·m in cruise and ~25 mN·m at full power |
 
 Takeaways:
 
 - **Roll is solved.** Differential wing panels beat the motor torque many times over at any flying speed, so the body no longer spins and the gyro saturation problem of the dart is gone.
-- **Pitch in the motor-off glide is the weak spot.** The prop cyclic disappears when the motor stops, and the pivoting wings at the CG give little pitch moment. A plane with a fixed tail is still passively stable and will glide trimmed, and the panels can adjust its speed, but it cannot pull up firmly. One elevator servo (+6.5 g) driving both V-tail elevators fixes this. Budget below includes it.
+- **Pitch in the motor-off glide is the weak spot.** The prop cyclic disappears when the motor stops, and the pivoting wings at the CG give little pitch moment. A plane with a fixed tail is still passively stable and will glide trimmed, and the panels can adjust its speed, but it cannot pull up firmly. One elevator servo (+6.5 g) driving both V-tail elevators fixes this. Budget below excludes it.
 - **Yaw** comes from the fixed fin area (passive) plus prop cyclic under power. Turns are banked turns on the wing panels, as on any 2-channel plane.
 
 ## 4. Glide (motor off) and cruise power
@@ -67,15 +67,15 @@ Drag build-up (est): CD0 = 0.051 (body, wing, tail skin friction at low Re + cam
 
 | Airspeed | CL | L/D | Sink, motor off | Glide from 120 m | Level-flight electrical power |
 |---|---:|---:|---:|---:|---:|
-| 8 m/s | 0.73 | 8.6 | 0.93 m/s | 129 s, 1033 m | 5.2 W |
-| 9 m/s | 0.58 | 8.0 | 1.13 m/s | 106 s, 958 m | 6.3 W |
-| 10 m/s | 0.47 | 7.2 | 1.39 m/s | 86 s, 861 m | 7.7 W |
-| 12 m/s | 0.32 | 5.6 | 2.15 m/s | 56 s, 671 m | 11.9 W |
-| 15 m/s | 0.21 | 3.8 | 3.91 m/s | 31 s, 461 m | 21.7 W |
+| 8 m/s | 0.71 | 8.6 | 0.94 m/s | 128 s, 1027 m | 5.1 W |
+| 9 m/s | 0.56 | 7.9 | 1.14 m/s | 105 s, 947 m | 6.2 W |
+| 10 m/s | 0.45 | 7.1 | 1.41 m/s | 85 s, 848 m | 7.7 W |
+| 12 m/s | 0.32 | 5.5 | 2.19 m/s | 55 s, 658 m | 11.8 W |
+| 15 m/s | 0.20 | 3.7 | 4.00 m/s | 30 s, 450 m | 21.7 W |
 
-Best L/D ≈ 8.8 at ~7.2 m/s (theory); fly the glide failsafe at ~9 m/s, 1.3-1.4 × stall, for margin in gusts.
+Best L/D ≈ 8.8 at ~7.1 m/s (theory); fly the glide failsafe at ~9 m/s, 1.3-1.4 × stall, for margin in gusts.
 
-**Flight time** on a 3S 450 mAh LiPo (3.7 Wh usable): ~10 W average → **~22 min** (guess-heavy; the dart got ~6 min ideal hover from a heavier pack). Wings cut the power needed by roughly 5-8×.
+**Flight time** on a 3S 450 mAh LiPo (3.7 Wh usable): ~10 W average → **~23 min** (guess-heavy; the dart got ~6 min ideal hover from a heavier pack). Wings cut the power needed by roughly 5-8×.
 
 Hand launch thrust: aim for static thrust ≥ 0.5 × weight (1.2 N). A 3505 on a 5" prop gives several newtons, so the motor is far bigger than this plane needs; see the mass note below.
 
@@ -108,17 +108,16 @@ A glide touchdown carries ~20× less energy than the dart's motor-cut drop from 
 | GPS M10 mini (needed for return-to-launch) | 5.0 | 205 | est | mount on top, away from the VTX |
 | Electronics bay (CAD, LW-PLA) | 8.4 | 188 | est |  |
 | Tail extension (CAD, LW-PLA) | 6.3 | 297 | est | new: lengthens the tail arm |
-| Tail + V-tail sockets (CAD, LW-PLA) | 16.6 | 396 | est |  |
+| Tail + V-tail sockets (CAD, LW-PLA) | 16.7 | 396 | est |  |
 | Motor plate, 1.5 mm CF | 2.0 | 449 | est | glued to the tail face |
 | V-tail panels x2, 3 mm Depron | 5.0 | 366 | est | 0.99 g/dm² + glue |
 | Wiring, connectors, screws | 12.0 | 200 | guess | longer motor leads than the dart |
 | Motor angle sensor board | 2.0 | 442 | guess |  |
 | Motor 3505 | 45.0 | 456 | est | mass and KV TBC; the single biggest mass item |
 | Prop 5in on the hinged swashplateless hub (rigid, not folding) | 6.0 | 473 | guess |  |
-| Elevator servo (4 g) + 2 pushrods in PTFE tubes + hinges | 6.5 | 242 | est | servo in the wing section, rods to both V-tail elevators |
-| **Total** | **249.2** | **CG 241** | | |
+| **Total** | **242.8** | **CG 241** | | |
 
-- Margin to 250 g: **0.8 g**. 32 g of the total is still a guess: weigh the board and the motor first.
+- Margin to 250 g: **7.2 g**. 32 g of the total is still a guess: weigh the board and the motor first.
 - The 3505 motor (45 g est) is the biggest single item and sits at the very tail, which is why the battery has to go forward. A ~25 g 2205-class motor would still give far more thrust than this plane needs and would free ~20 g and move the CG forward. Worth considering if the 3505 weighs in heavier than 45 g.
 - Removed vs the dart: tube-launch parts, fins, nose servo cradle, tether collar; the prop guard is now bench-only. 4S 450 → 3S 450 pack (a plane needs ~10 W, not ~60 W).
 
@@ -126,8 +125,8 @@ A glide touchdown carries ~20× less energy than the dart's motor-cut drop from 
 
 | Motor | All-up mass | Margin to 250 g | Battery centre for 10% static margin |
 |---|---:|---:|---|
-| 3505 | 249 g | 1 g | x = 79 mm, pack reaching into the nose |
-| 2205-class (~27 g) | 231 g | 19 g | x = 119 mm, in the battery bay |
+| 3505 | 243 g | 7 g | x = 79 mm, pack reaching into the nose |
+| 2205-class (~27 g) | 225 g | 25 g | x = 119 mm, in the battery bay |
 
 With the 3505 the plane only just closes: zero mass margin and the battery at its forward limit, so any part that weighs in heavy breaks the 250 g limit or the CG. A ~27 g 2205/2206-class motor still gives 3-5x the thrust a 250 g plane needs and leaves real margin.
 

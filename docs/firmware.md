@@ -9,15 +9,15 @@ This is a design spec; check each point against the code before implementing.
 | Axis | Main control | Extra under power |
 |---|---|---|
 | Roll | wing panels differential (flaperon "aileron" part) | none needed: panels beat motor torque 10x+ |
-| Pitch | elevator on both V-tail panels (one servo) | prop cyclic (strong only at launch thrust) |
+| Pitch | prop cyclic (strong at launch thrust, weak in cruise) + wing panels together (mostly change lift) | |
 | Yaw | fixed fin area (passive), coordinated by roll | prop cyclic |
 | Lift / speed | wing panels together (flaperon "flap" part) for launch and landing | |
 | Thrust | mean motor torque | |
 
 - Wing panels: ArduPlane flaperons (`SERVOn_FUNCTION` Flaperon left/right). Each panel is all-moving on its own
   spar, so limit the panels to ±10° total (aileron + flap) to stay below the stall.
-- Elevator: `SERVOn_FUNCTION` Elevator, one servo, pushrods to both V-tail elevators.
-- Prop cyclic: take ArduPlane's rudder output (yaw) and a share of the elevator output (pitch), and send them to the
+- No elevator (Nando 2026-12-16). Route ArduPlane's elevator output to the prop cyclic (pitch) and mix a share into the flaperon "flap" part; expect slow pitch response in cruise and tune TECS gently. Motor-off: the plane flies on its V-tail trim.
+- Prop cyclic: take ArduPlane's rudder output (yaw) and the elevator output (pitch), and send them to the
   FOC ESC as cyclic amplitude/phase, as the monocopter fork does. Cyclic phase is referenced to the body; the body no
   longer spins, so the gyro saturation problem of the dart is gone.
 - Gain-schedule cyclic with thrust (it scales with thrust) and fade it out below ~20% throttle.

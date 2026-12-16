@@ -15,7 +15,7 @@ v2 is a conventional small camera plane.
 - Two **all-moving wing panels** on a rotating axis (Nando 2026-12-16): each panel pivots on its own carbon spar at
   25% chord, driven by its own servo. Span 760 mm, 8.6 dm², 3 mm Depron. Roll + lift control.
 - Wings sit at the CG (not at the nose): a wing at the front with no tail cannot glide with the motor off.
-- Fixed V-tail ahead of the prop for passive stability; elevators on one servo (pending Nando's choice).
+- Fixed V-tail ahead of the prop for passive stability; no elevator (Nando 2026-12-16): pitch from prop cyclic under power and the wing panels; in the motor-off glide the plane flies on its trim (ground-adjustable trim tabs on the V-tail), with the panels setting speed.
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw help under power.
 
 ## Motor

@@ -12,7 +12,7 @@ Touchdown in the failsafe glide is ~9 m/s, ~10 J, against ~200 J for the dart fa
 | 1.5 s | **Short failsafe: circle** where it is, holding altitude | on |
 | 5 s | **Long failsafe: return to launch** at 40 m (or current height if lower, min 25 m) | on |
 | over home | Loiter over home, radius 30 m, for 60 s | on |
-| after 60 s, or battery low | **Glide-down**: motor off, prop parked horizontal, wing panels and elevator hold 9 m/s, 20° bank circle over home until touchdown | off |
+| after 60 s, or battery low | **Glide-down**: motor off, prop parked horizontal, wing panels set ~9 m/s on the plane's trim, 20° bank circle over home until touchdown | off |
 | link back at any point | Pilot regains control at once (mode switch) | as commanded |
 
 ## Other triggers
@@ -23,6 +23,11 @@ Touchdown in the failsafe glide is ~9 m/s, ~10 J, against ~200 J for the dart fa
 - **Brown-out / FC reset in flight**: servos with no signal hold their last position (check the chosen servos do this,
   not go limp). With the CG at 10% static margin and neutral trims the plane glides by itself.
 - The motor never restarts during glide-down unless the pilot regains the link and commands it.
+
+## Pitch in the glide (no elevator)
+With no elevator, the motor-off glide has no strong pitch control: the plane glides at the pitch trim set on the ground
+(trim tabs on the V-tail trailing edges) and the wing panels moved together only nudge its speed. So the hand-glide
+tests must set that trim for a clean ~9 m/s glide before any powered flight, and it must be re-checked after any CG change.
 
 ## Prop park
 Before glide-down the FOC ESC stops the motor at a fixed angle with the blades horizontal (it already knows the

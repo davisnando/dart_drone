@@ -28,9 +28,9 @@ M2_TAP = 1.7
 NOSE_END = 75.0      # nose: camera
 BATT_END = 150.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
 ELEC_END = 215.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
-WING_END = 260.0     # wing section: two pivot spars + two wing servos + elevator servo
+WING_END = 260.0     # wing section: two pivot spars + two wing servos
 EXT_END = 320.0      # tail extension: lengthens the tail arm
-TAIL_END = 450.0     # tail: V-tail root sockets, elevator servo, motor mount face
+TAIL_END = 450.0     # tail: V-tail root sockets, motor mount face
 
 # wing pivots: two 4x2 mm carbon spars cross the body side by side (each panel on its own spar)
 WING_X = (ELEC_END + WING_END) / 2
@@ -40,7 +40,7 @@ SPAR_Z = 8.0         # above the centre line, battery leads pass below
 BUSH_OD = 8.0
 SPAN, ROOT_C, TIP_C, PIVOT_FRAC = 760.0, 130.0, 95.0, 0.25
 
-# V-tail: two fixed 3 mm Depron panels in slots, 35 deg up, elevators on one servo
+# V-tail: two fixed 3 mm Depron panels in slots, 35 deg up, fixed, trim tabs only
 VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 335.0, 115.0, 90.0, 195.0, 35.0
 VT_SLOT_W = 3.4
 
@@ -193,9 +193,6 @@ def tail():
                 .translate((VT_ROOT_LE + VT_ROOT_C / 2, 0, OD / 2 + ID / 2 - 6))
                 .rotate((0, 0, 0), (1, 0, 0), -math.degrees(math.pi / 2 - ang) * sgn))
         t = t.cut(slot.intersect(tube(EXT_END, TAIL_END - 2, OD + 2, ID - 10)))
-    # elevator pushrod exits (servo sits in the wing section; 0.8 mm carbon rods in PTFE tubes)
-    for sgn in (1, -1):
-        t = t.cut(cq.Workplane("XY").box(10, 3, 6).translate((VT_ROOT_LE + VT_ROOT_C * 0.7, sgn * (ID / 2 - 2), 8)))
     return t
 
 

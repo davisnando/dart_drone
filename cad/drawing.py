@@ -39,8 +39,8 @@ for s in (1, -1):
     vt = [(b.VT_ROOT_LE, s * R), (b.VT_ROOT_LE + b.VT_ROOT_C, s * R),
           (b.VT_ROOT_LE + b.VT_ROOT_C, s * (R + yspan)), (b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C, s * (R + yspan))]
     top.add_patch(plt.Polygon(vt, fc="#fdd0a2", ec="k"))
-    el = [(b.VT_ROOT_LE + b.VT_ROOT_C * 0.65, s * R), (b.VT_ROOT_LE + b.VT_ROOT_C, s * R),
-          (b.VT_ROOT_LE + b.VT_ROOT_C, s * (R + yspan)), (b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C * 0.35, s * (R + yspan))]
+    el = [(b.VT_ROOT_LE + b.VT_ROOT_C * 0.87, s * R), (b.VT_ROOT_LE + b.VT_ROOT_C, s * R),
+          (b.VT_ROOT_LE + b.VT_ROOT_C, s * (R + yspan)), (b.VT_ROOT_LE + b.VT_ROOT_C - b.VT_TIP_C * 0.13, s * (R + yspan))]
     top.add_patch(plt.Polygon(el, fc="#fd8d3c", ec="k", alpha=0.8))
 top.plot([b.PROP_X, b.PROP_X], [-63.5, 63.5], "k", lw=3)
 top.plot(cg, 0, "o", ms=10, mfc="w", mec="k")
@@ -49,7 +49,7 @@ top.plot(np_x, 0, "r^", ms=8)
 top.text(cg, -semi * 0.18, f"CG {cg:.0f}", ha="center")
 top.text(np_x, semi * 0.14, f"NP {np_x:.0f}", ha="center", color="r")
 top.text(b.WING_X + 70, semi - 40, "pivot axis of each\nall-moving wing panel\n(own spar + servo)", ha="left", color="b", fontsize=8)
-top.text(b.VT_ROOT_LE + 5, -(R + 200), "V-tail 35° up,\nelevators (orange)\non one servo", ha="left", va="top", fontsize=8)
+top.text(b.VT_ROOT_LE + 5, -(R + 200), "V-tail 35° up, fixed\n(trim tabs, orange)", ha="left", va="top", fontsize=8)
 top.text(b.PROP_X + 8, 70, "5\" pusher\n(swashplateless)", fontsize=8)
 top.text(10, R + 6, "camera", fontsize=8)
 top.set_title(f"Hand-launched camera plane v2: span {b.SPAN:.0f} mm, wing {b.S*100:.1f} dm², "
