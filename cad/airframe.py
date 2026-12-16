@@ -27,8 +27,8 @@ M2_TAP = 1.7
 # section stations (x from nose tip, mm)
 NOSE_END = 75.0      # nose: camera
 BATT_END = 150.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
-ELEC_END = 215.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
-WING_END = 260.0     # wing section: two pivot spars + two wing servos
+ELEC_END = 200.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
+WING_END = 245.0     # wing section: two pivot spars + two wing servos
 EXT_END = 320.0      # tail extension: lengthens the tail arm
 TAIL_END = 450.0     # tail: V-tail root sockets, motor mount face
 
@@ -41,7 +41,7 @@ BUSH_OD = 8.0
 SPAN, ROOT_C, TIP_C, PIVOT_FRAC = 760.0, 130.0, 95.0, 0.25
 
 # V-tail: two fixed 3 mm Depron panels in slots, 35 deg up, fixed, trim tabs only
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 335.0, 115.0, 90.0, 195.0, 35.0
+VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 335.0, 115.0, 90.0, 260.0, 35.0
 VT_SLOT_W = 3.4
 
 # camera: DJI O4 Air Unit camera module 13.44 x 12.36 x 16.50 mm [spec]
@@ -148,7 +148,7 @@ def electronics_bay():
         b = b.union(rail.cut(slot))
     b = b.cut(screw_holes(BATT_END + COUPLER_L / 2))
     # cooling / access slots for the ESC
-    for x in (BATT_END + 22, BATT_END + 42):
+    for x in (BATT_END + 20, BATT_END + 32):
         b = b.cut(cq.Workplane("XY").box(12, 8, OD).translate((x, 0, -OD / 2)))
     b = b.union(coupler(ELEC_END))
     return b

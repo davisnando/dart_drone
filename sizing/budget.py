@@ -24,7 +24,7 @@ MASS_LIMIT = 250     # g, EASA open A1 / sub-250 g class (hard limit)
 
 # ---------------------------------------------------------------- geometry (mm, x from nose tip)
 BODY_OD = 46.0       # same body as the dart (decided: "same airframe with wings")
-NOSE_END, BATT_END, ELEC_END, WING_END, EXT_END, TAIL_END = 75, 150, 215, 260, 320, 450
+NOSE_END, BATT_END, ELEC_END, WING_END, EXT_END, TAIL_END = 75, 150, 200, 245, 320, 450
 PROP_X = 473         # prop plane, 23 mm behind the motor face
 
 # wing: two all-moving panels, straight leading edge sweep 0, taper to the tip
@@ -40,7 +40,7 @@ WING_DMAX = 10.0     # deg, usable panel rotation each way before stall (est)
 
 # V-tail: two fixed panels at TAIL_DIHEDRAL, with optional coupled elevators (see ELEVATOR)
 VT_ROOT_LE = 335.0   # root leading edge station, just behind the wing root trailing edge
-VT_ROOT_C, VT_TIP_C, VT_SPAN = 115.0, 90.0, 195.0  # per panel, span measured along the panel
+VT_ROOT_C, VT_TIP_C, VT_SPAN = 115.0, 90.0, 260.0  # per panel, span measured along the panel
 TAIL_DIHEDRAL = 35.0 # deg from horizontal, from atan(sqrt(Sv/Sh)) below
 TAIL_CLA = 3.0       # 1/rad, low aspect ratio panel (est)
 ETA_T = 0.9          # tail dynamic pressure ratio (est; prop wash raises it under power)
@@ -198,7 +198,7 @@ def level(mass_g, v, cd0):
 
 
 def main():
-    SM_TARGET = 0.10
+    SM_TARGET = 0.08   # a bit lower than usual so the wing pivots sit further ahead of the CG (more pitch from the wings)
     batt_x, cg, np_x = solve_layout(SM_TARGET)
     rows = resolve_parts(WING_X, batt_x)
     total, cg = totals(rows)
@@ -275,7 +275,7 @@ def main():
     w(f"Pitching moments at {v:.0f} m/s cruise (q = {q:.0f} Pa):\n")
     w("| Control | Moment | Note |")
     w("|---|---:|---|")
-    w(f"| Wing panels together, ±5° | {m_wing*1000:.1f} mN·m | small: the wing pivots sit only {d*1000:.0f} mm ahead of the CG, so turning both panels mostly changes lift (speed/climb), not pitch attitude |")
+    w(f"| Wing panels together, ±5° | {m_wing*1000:.1f} mN·m | the wing pivots sit {d*1000:.0f} mm ahead of the CG: both halves together pitch the plane and change lift at the same time |")
     w(f"| Elevator on both V-tail panels, ±15° | {m_elev*1000:.0f} mN·m | needs 1 servo; works with the motor off |")
     w(f"| Prop cyclic at cruise thrust ({D10:.2f} N), 10° tilt | {m_tvc*1000:.1f} mN·m | thrust is only ~1/7 of weight in cruise, so cyclic is weak in flight |")
     w(f"| Prop cyclic at launch thrust (~4 N), 10° tilt | {m_tvc_full*1000:.0f} mN·m | strong during the launch climb only; zero with the motor off |")
@@ -339,7 +339,7 @@ def main():
     w("- Removed vs the dart: tube-launch parts, fins, nose servo cradle, tether collar; the prop guard is now bench-only. "
       "4S 450 → 3S 450 pack (a plane needs ~10 W, not ~60 W).")
     w("\n## 7. Motor choice: 3505 vs a ~27 g motor\n")
-    w("| Motor | All-up mass | Margin to 250 g | Battery centre for 10% static margin |")
+    w("| Motor | All-up mass | Margin to 250 g | Battery centre for {SM_TARGET*100:.0f}% static margin |")
     w("|---|---:|---:|---|")
     global MOTOR
     keep = MOTOR

@@ -17,13 +17,13 @@ Target: wing loading ≈ 30 g/dm² (typical small FPV plane: 20-35 g/dm²) so th
 | Wing area S | 8.55 dm² | b·(c_r+c_t)/2 |
 | Aspect ratio | 6.8 | b²/S |
 | Mean aero chord | 113 mm | ⅔·c_r·(1+λ+λ²)/(1+λ) |
-| Wing loading | 28.4 g/dm² | m/S |
+| Wing loading | 28.5 g/dm² | m/S |
 | Lift slope | 4.09 /rad | a₀/(1+a₀/(π e AR)), a₀ = 5.5 (est) |
 | CL max | 1.0 | est, 5% cambered thin plate, Re ≈ 70k at 9 m/s |
-| **Stall speed** | **6.7 m/s (24 km/h)** | √(2W/(ρ S CL_max)) |
+| **Stall speed** | **6.8 m/s (24 km/h)** | √(2W/(ρ S CL_max)) |
 | Hand-launch speed needed (1.3 V_s) | 8.8 m/s | a firm overhand throw is 8-12 m/s |
 
-Wing panel construction: 3 mm Depron with a ~5% camber bent in, packing tape on the leading edge, each panel glued to its own 4x2 mm carbon tube spar at 25% chord. The spar passes through two bushings in the wing section of the body and carries the panel's whole lift into the body; the servo turns the spar through a printed horn. Spar check at 4 g: root moment ≈ 0.75 N·m, stress ≈ 127 MPa vs ~600 MPa for pultruded carbon tube (factor ~5).
+Wing panel construction: 3 mm Depron with a ~5% camber bent in, packing tape on the leading edge, each panel glued to its own 4x2 mm carbon tube spar at 25% chord. The spar passes through two bushings in the wing section of the body and carries the panel's whole lift into the body; the servo turns the spar through a printed horn. Spar check at 4 g: root moment ≈ 0.75 N·m, stress ≈ 128 MPa vs ~600 MPa for pultruded carbon tube (factor ~5).
 
 ## 2. Tail sizing and stability
 
@@ -31,15 +31,15 @@ A wing at the front with no tail (the old fin layout scaled up) would be unstabl
 
 | Quantity | Value | How |
 |---|---:|---|
-| V-tail panels | 2 × 195 mm span, 115/90 mm chord, 35° up | chosen |
-| Total V-tail area | 4.00 dm² | |
-| Effective horizontal / vertical area | 2.68 / 1.32 dm² | S·cos²Γ, S·sin²Γ |
-| Tail arm (wing AC to tail AC) | 128 mm | wing at x = 238, tail AC at x = 366 |
-| Horizontal tail volume V_h | 0.35 | S_h·l_t/(S·MAC); usual 0.35-0.5 |
-| Vertical tail volume V_v | 0.026 | S_v·l_t/(S·b); usual 0.02-0.04 |
-| Neutral point | x = 252 mm | wing AC + MAC·(η·a_t/a·(1-dε/dα)·V_h − body) = +0.14 − 0.02 MAC |
-| **CG** | **x = 241 mm** | battery centre at x = 79 mm in its bay |
-| **Static margin** | **10% MAC** | target 10% (5-15% is normal) |
+| V-tail panels | 2 × 260 mm span, 115/90 mm chord, 35° up | chosen |
+| Total V-tail area | 5.33 dm² | |
+| Effective horizontal / vertical area | 3.58 / 1.75 dm² | S·cos²Γ, S·sin²Γ |
+| Tail arm (wing AC to tail AC) | 143 mm | wing at x = 222, tail AC at x = 366 |
+| Horizontal tail volume V_h | 0.53 | S_h·l_t/(S·MAC); usual 0.35-0.5 |
+| Vertical tail volume V_v | 0.039 | S_v·l_t/(S·b); usual 0.02-0.04 |
+| Neutral point | x = 245 mm | wing AC + MAC·(η·a_t/a·(1-dε/dα)·V_h − body) = +0.21 − 0.02 MAC |
+| **CG** | **x = 236 mm** | battery centre at x = 62 mm in its bay |
+| **Static margin** | **8% MAC** | target 8% (5-15% is normal) |
 
 The tail arm is short because the prop must sit behind the tail, so the tail extension and a fairly large V-tail are needed.
 
@@ -49,11 +49,11 @@ Pitching moments at 10 m/s cruise (q = 61 Pa):
 
 | Control | Moment | Note |
 |---|---:|---|
-| Wing panels together, ±5° | 5.7 mN·m | small: the wing pivots sit only 3 mm ahead of the CG, so turning both panels mostly changes lift (speed/climb), not pitch attitude |
-| Elevator on both V-tail panels, ±15° | 74 mN·m | needs 1 servo; works with the motor off |
-| Prop cyclic at cruise thrust (0.34 N), 10° tilt | 13.6 mN·m | thrust is only ~1/7 of weight in cruise, so cyclic is weak in flight |
-| Prop cyclic at launch thrust (~4 N), 10° tilt | 161 mN·m | strong during the launch climb only; zero with the motor off |
-| Roll: panels differential, ±3° | 103 mN·m | vs motor torque ≈ 4.9 mN·m in cruise and ~25 mN·m at full power |
+| Wing panels together, ±5° | 24.8 mN·m | the wing pivots sit 13 mm ahead of the CG: both halves together pitch the plane and change lift at the same time |
+| Elevator on both V-tail panels, ±15° | 111 mN·m | needs 1 servo; works with the motor off |
+| Prop cyclic at cruise thrust (0.36 N), 10° tilt | 14.7 mN·m | thrust is only ~1/7 of weight in cruise, so cyclic is weak in flight |
+| Prop cyclic at launch thrust (~4 N), 10° tilt | 165 mN·m | strong during the launch climb only; zero with the motor off |
+| Roll: panels differential, ±3° | 103 mN·m | vs motor torque ≈ 5.2 mN·m in cruise and ~25 mN·m at full power |
 
 Takeaways:
 
@@ -63,19 +63,19 @@ Takeaways:
 
 ## 4. Glide (motor off) and cruise power
 
-Drag build-up (est): CD0 = 0.051 (body, wing, tail skin friction at low Re + camera/antennas/stopped prop 8 cm²); induced factor k = 1/(π e AR) = 0.063.
+Drag build-up (est): CD0 = 0.055 (body, wing, tail skin friction at low Re + camera/antennas/stopped prop 8 cm²); induced factor k = 1/(π e AR) = 0.063.
 
 | Airspeed | CL | L/D | Sink, motor off | Glide from 120 m | Level-flight electrical power |
 |---|---:|---:|---:|---:|---:|
-| 8 m/s | 0.71 | 8.6 | 0.94 m/s | 128 s, 1027 m | 5.1 W |
-| 9 m/s | 0.56 | 7.9 | 1.14 m/s | 105 s, 947 m | 6.2 W |
-| 10 m/s | 0.45 | 7.1 | 1.41 m/s | 85 s, 848 m | 7.7 W |
-| 12 m/s | 0.32 | 5.5 | 2.19 m/s | 55 s, 658 m | 11.8 W |
-| 15 m/s | 0.20 | 3.7 | 4.00 m/s | 30 s, 450 m | 21.7 W |
+| 8 m/s | 0.71 | 8.2 | 0.98 m/s | 123 s, 982 m | 5.3 W |
+| 9 m/s | 0.56 | 7.5 | 1.20 m/s | 100 s, 900 m | 6.5 W |
+| 10 m/s | 0.46 | 6.7 | 1.50 m/s | 80 s, 803 m | 8.1 W |
+| 12 m/s | 0.32 | 5.2 | 2.33 m/s | 52 s, 619 m | 12.6 W |
+| 15 m/s | 0.20 | 3.5 | 4.27 m/s | 28 s, 422 m | 23.2 W |
 
-Best L/D ≈ 8.8 at ~7.1 m/s (theory); fly the glide failsafe at ~9 m/s, 1.3-1.4 × stall, for margin in gusts.
+Best L/D ≈ 8.5 at ~7.0 m/s (theory); fly the glide failsafe at ~9 m/s, 1.3-1.4 × stall, for margin in gusts.
 
-**Flight time** on a 3S 450 mAh LiPo (3.7 Wh usable): ~10 W average → **~23 min** (guess-heavy; the dart got ~6 min ideal hover from a heavier pack). Wings cut the power needed by roughly 5-8×.
+**Flight time** on a 3S 450 mAh LiPo (3.7 Wh usable): ~11 W average → **~21 min** (guess-heavy; the dart got ~6 min ideal hover from a heavier pack). Wings cut the power needed by roughly 5-8×.
 
 Hand launch thrust: aim for static thrust ≥ 0.5 × weight (1.2 N). A 3505 on a 5" prop gives several newtons, so the motor is far bigger than this plane needs; see the mass note below.
 
@@ -96,37 +96,37 @@ A glide touchdown carries ~20× less energy than the dart's motor-cut drop from 
 | Camera + VTX: DJI O4 Air Unit | 9.2 | 15 | spec | 8.2 g, 9.2 g with lens mount |
 | VTX antenna | 1.0 | 40 | est |  |
 | Nose (CAD, PLA, no servo cradle now) | 17.3 | 40 | est | cad/mass_report.md |
-| Battery 3S 450 mAh LiPo + leads | 38.0 | 79 | est | typical 3S 450 is 36-40 g; slides in the bay to set CG |
+| Battery 3S 450 mAh LiPo + leads | 38.0 | 62 | est | typical 3S 450 is 36-40 g; slides in the bay to set CG |
 | Battery bay + hatch (CAD, LW-PLA) | 12.9 | 116 | est |  |
-| Wing section with spar bushings (CAD) | 9.1 | 238 | est |  |
-| Wing servos x2 (5 g class, >=1.5 kg·cm, metal gear) | 10.0 | 238 | est | e.g. 5 g digital MG micro |
-| Wing spars x2, CF tube 4x2 mm x 300 mm | 8.8 | 238 | est | 14.6 g/m |
-| Wing panels x2, 3 mm Depron, tape LE/TE | 12.5 | 238 | est |  |
-| Panel root horns + spar clamps (CAD) | 1.6 | 238 | est | 2 printed horns |
-| FC + FOC ESC board 40x40 | 12.0 | 182 | guess | weigh Nando's board |
+| Wing section with spar bushings (CAD) | 9.1 | 222 | est |  |
+| Wing servos x2 (5 g class, >=1.5 kg·cm, metal gear) | 10.0 | 222 | est | e.g. 5 g digital MG micro |
+| Wing spars x2, CF tube 4x2 mm x 300 mm | 8.8 | 222 | est | 14.6 g/m |
+| Wing panels x2, 3 mm Depron, tape LE/TE | 12.5 | 222 | est |  |
+| Panel root horns + spar clamps (CAD) | 1.6 | 222 | est | 2 printed horns |
+| FC + FOC ESC board 40x40 | 12.0 | 175 | guess | weigh Nando's board |
 | ELRS receiver + antenna | 2.0 | 200 | est |  |
 | GPS M10 mini (needed for return-to-launch) | 5.0 | 205 | est | mount on top, away from the VTX |
-| Electronics bay (CAD, LW-PLA) | 8.4 | 188 | est |  |
-| Tail extension (CAD, LW-PLA) | 6.3 | 297 | est | new: lengthens the tail arm |
+| Electronics bay (CAD, LW-PLA) | 6.7 | 180 | est |  |
+| Tail extension (CAD, LW-PLA) | 7.6 | 289 | est | new: lengthens the tail arm |
 | Tail + V-tail sockets (CAD, LW-PLA) | 16.7 | 396 | est |  |
 | Motor plate, 1.5 mm CF | 2.0 | 449 | est | glued to the tail face |
-| V-tail panels x2, 3 mm Depron | 5.0 | 366 | est | 0.99 g/dm² + glue |
+| V-tail panels x2, 3 mm Depron | 6.3 | 366 | est | 0.99 g/dm² + glue |
 | Wiring, connectors, screws | 12.0 | 200 | guess | longer motor leads than the dart |
 | Motor angle sensor board | 2.0 | 442 | guess |  |
 | Motor 3505 | 45.0 | 456 | est | mass and KV TBC; the single biggest mass item |
 | Prop 5in on the hinged swashplateless hub (rigid, not folding) | 6.0 | 473 | guess |  |
-| **Total** | **242.8** | **CG 241** | | |
+| **Total** | **243.7** | **CG 236** | | |
 
-- Margin to 250 g: **7.2 g**. 32 g of the total is still a guess: weigh the board and the motor first.
+- Margin to 250 g: **6.3 g**. 32 g of the total is still a guess: weigh the board and the motor first.
 - The 3505 motor (45 g est) is the biggest single item and sits at the very tail, which is why the battery has to go forward. A ~25 g 2205-class motor would still give far more thrust than this plane needs and would free ~20 g and move the CG forward. Worth considering if the 3505 weighs in heavier than 45 g.
 - Removed vs the dart: tube-launch parts, fins, nose servo cradle, tether collar; the prop guard is now bench-only. 4S 450 → 3S 450 pack (a plane needs ~10 W, not ~60 W).
 
 ## 7. Motor choice: 3505 vs a ~27 g motor
 
-| Motor | All-up mass | Margin to 250 g | Battery centre for 10% static margin |
+| Motor | All-up mass | Margin to 250 g | Battery centre for {SM_TARGET*100:.0f}% static margin |
 |---|---:|---:|---|
-| 3505 | 243 g | 7 g | x = 79 mm, pack reaching into the nose |
-| 2205-class (~27 g) | 225 g | 25 g | x = 119 mm, in the battery bay |
+| 3505 | 244 g | 6 g | x = 62 mm, pack reaching into the nose |
+| 2205-class (~27 g) | 226 g | 24 g | x = 119 mm, in the battery bay |
 
 With the 3505 the plane only just closes: zero mass margin and the battery at its forward limit, so any part that weighs in heavy breaks the 250 g limit or the CG. A ~27 g 2205/2206-class motor still gives 3-5x the thrust a 250 g plane needs and leaves real margin.
 
