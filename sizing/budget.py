@@ -339,7 +339,7 @@ def main():
     w("- Removed vs the dart: tube-launch parts, fins, nose servo cradle, tether collar; the prop guard is now bench-only. "
       "4S 450 → 3S 450 pack (a plane needs ~10 W, not ~60 W).")
     w("\n## 7. Motor choice: 3505 vs a ~27 g motor\n")
-    w("| Motor | All-up mass | Margin to 250 g | Battery centre for {SM_TARGET*100:.0f}% static margin |")
+    w(f"| Motor | All-up mass | Margin to 250 g | Battery centre for {SM_TARGET*100:.0f}% static margin |")
     w("|---|---:|---:|---|")
     global MOTOR
     keep = MOTOR

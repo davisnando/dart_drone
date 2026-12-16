@@ -123,7 +123,7 @@ A glide touchdown carries ~20× less energy than the dart's motor-cut drop from 
 
 ## 7. Motor choice: 3505 vs a ~27 g motor
 
-| Motor | All-up mass | Margin to 250 g | Battery centre for {SM_TARGET*100:.0f}% static margin |
+| Motor | All-up mass | Margin to 250 g | Battery centre for 8% static margin |
 |---|---:|---:|---|
 | 3505 | 244 g | 6 g | x = 62 mm, pack reaching into the nose |
 | 2205-class (~27 g) | 226 g | 24 g | x = 119 mm, in the battery bay |
