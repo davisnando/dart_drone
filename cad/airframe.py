@@ -85,6 +85,7 @@ PROP_X = 473.0
 
 PLA = 1.24   # g/cm3
 LWPLA = 0.75 # g/cm3, LW-PLA foamed at ~230 C [est]
+PLA_SMALL = 1.24 * 0.65  # small PLA parts at 3 perimeters + 25% infill: ~65% of solid [est]
 
 
 def tube(x0, x1, od=OD, idd=ID):
@@ -264,15 +265,39 @@ def wing_carriage():
     return c.translate(((SLOT_X0 + SLOT_X1) / 2, 0, 0))   # report CG near the slot middle
 
 
+SLEEVE_R, SLEEVE_L, SLEEVE_FLAT = 5.0, 12.0, 3.8   # drive sleeve on each pivot stub (outside the body)
+LOCK_SCREW_DX = 3.4     # M2 lock screw runs vertically beside the stub, at x = +3.4 mm
+
+
+def pivot_sleeve():
+    """Glued on the end of each spar stub where it leaves the body (y = 0 at the body side).
+    D-flat on top carries the torque into the wing; tapped M2 hole beside the stub takes the
+    wing's lock screw."""
+    sl = cq.Workplane("XZ").circle(SLEEVE_R).extrude(-SLEEVE_L)
+    sl = sl.cut(cq.Workplane("XY").box(2 * SLEEVE_R + 2, SLEEVE_L + 2, SLEEVE_R).translate((0, SLEEVE_L / 2, SLEEVE_FLAT + SLEEVE_R / 2)))
+    sl = sl.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.1).extrude(-SLEEVE_L - 1))
+    sl = sl.cut(cq.Workplane("XY").circle(M2_TAP / 2).extrude(30).translate((LOCK_SCREW_DX, SLEEVE_L / 2, -15)))
+    return sl
+
+
 def wing_root_hub():
-    """Root rib of a wing half, like a fin root with a round pivot boss: grips the 3 mm foam,
-    clamps the spar (M2 pinch), and sits 1 mm off the body side."""
+    """Root of a wing half, like a fin root with a round boss (Nando's photo). The boss has a
+    D-socket that slides over the pivot sleeve; one M2 screw from below locks it. Behind the
+    socket a 4 mm hole takes the wing's own spar (glued). The rib grips the 3 mm foam."""
     span, root, tip, le = WINGS["straight"]
-    rib = cq.Workplane("XY").box(root * 0.4, 5, 6.5).translate((root * 0.4 / 2 - PIVOT_FRAC * root, 2.5, 0))
-    rib = rib.cut(cq.Workplane("XY").box(root, 4, 3.2).translate((root * 0.4 / 2 - PIVOT_FRAC * root, 3.5, 0)))
-    boss = cq.Workplane("XZ").circle(5.0).extrude(-8)
+    boss_l = SLEEVE_L + 10
+    rib = cq.Workplane("XY").box(root * 0.45, 10, 6).translate((root * 0.45 / 2 - PIVOT_FRAC * root, boss_l - 5, 0))
+    rib = rib.cut(cq.Workplane("XY").box(root, 10, 3.2).translate((root * 0.45 / 2 - PIVOT_FRAC * root, boss_l - 3, 0)))
+    boss = cq.Workplane("XZ").circle(SLEEVE_R + 2.5).extrude(-boss_l)
     h = rib.union(boss)
-    h = h.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.1).extrude(-12, both=True))
+    # D-socket for the sleeve
+    sock = cq.Workplane("XZ").workplane(offset=0.01).circle(SLEEVE_R + 0.15).extrude(-(SLEEVE_L + 0.5))
+    sock = sock.cut(cq.Workplane("XY").box(2 * SLEEVE_R + 4, SLEEVE_L + 4, SLEEVE_R).translate((0, SLEEVE_L / 2, SLEEVE_FLAT + 0.15 + SLEEVE_R / 2)))
+    h = h.cut(sock)
+    h = h.cut(cq.Workplane("XZ").circle(SPAR_D / 2 + 0.1).extrude(-(boss_l + 1)))
+    # lock screw: clearance + counterbore from below
+    h = h.cut(cq.Workplane("XY").circle(M2_CLEAR / 2).extrude(30).translate((LOCK_SCREW_DX, SLEEVE_L / 2, -15)))
+    h = h.cut(cq.Workplane("XY").circle(2.1).extrude(5).translate((LOCK_SCREW_DX, SLEEVE_L / 2, -SLEEVE_R - 2.5 - 1)))
     return h
 
 
@@ -355,8 +380,9 @@ PARTS = {
     "wing_section": (wing_section, LWPLA, 1),
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
     "wing_carriage": (wing_carriage, LWPLA, 1),     # brass bushings pressed into the towers
-    "wing_root_hub": (wing_root_hub, PLA, 2),     # CG in the part's own frame
-    "wing_root_horn": (wing_root_horn, PLA, 2),   # CG reported in the part's own frame
+    "wing_root_hub": (wing_root_hub, PLA_SMALL, 2),     # CG in the part's own frame
+    "pivot_sleeve": (pivot_sleeve, PLA_SMALL, 2),       # glued on the spar stubs
+    "wing_root_horn": (wing_root_horn, PLA_SMALL, 2),   # CG reported in the part's own frame
     "vtail_mount": (vtail_mount, LWPLA, 1),
     "fin_mount": (fin_mount, LWPLA, 1),
     "guard": (guard, PLA, 1),                     # bench only, not flown
@@ -378,7 +404,7 @@ def main():
         m = v * rho * qty
         if name not in NOT_FLOWN_TOGETHER:
             total += m
-        mat = "PLA" if rho == PLA else "LW-PLA"
+        mat = {PLA: "PLA", LWPLA: "LW-PLA"}.get(rho, "PLA 25% infill")
         lines.append(f"| {name} | {qty} | {mat} | {v:.1f} | {m:.1f} | {cx:.0f} |")
         cq.exporters.export(shape, str(OUT / f"{name}.stl"), tolerance=0.05, angularTolerance=0.1)
     lines.append(f"| **Total printed (with V-tail)** | | | | **{total:.1f}** | |\n")
@@ -389,7 +415,7 @@ def main():
     cq.exporters.export(vtail_outline(), str(tdir / "vtail_panel_x2.dxf"))
     cq.exporters.export(fin_outline(), str(tdir / "fin_x1.dxf"))
     lines.append("Foam cutting templates (1:1 DXF) in `cad/templates/`: wing panel, V-tail panel, fin. "
-                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` (slotted body), `wing_carriage` (slides inside, lock with 2 M2), `wing_root_hub` x2.")
+                 "Plug-in tail: `vtail_mount` or `fin_mount`, same two M2 screws. Wing: `wing_section` (slotted body), `wing_carriage` (slides inside, lock with 2 M2), `pivot_sleeve` x2 (on the stubs) + `wing_root_hub` x2 (wing halves slide on, one M2 screw each).")
     Path(__file__).with_name("mass_report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

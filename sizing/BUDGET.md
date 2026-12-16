@@ -12,17 +12,17 @@ Layout: the dart's 46 mm body; two all-moving wing halves, each on its own carbo
 | LE sweep / quarter-chord sweep | 0° / -1° | 0° / -1° |
 | Wing area, aspect ratio | 6.30 dm², 5.7 | 6.30 dm², 5.7 |
 | Airfoil | 3 mm Depron, ~5% camber | 3 mm Depron, reflexed plate (Cm0 ≥ +0.02) |
-| All-up mass | **244 g** (6 g margin) | **240 g** (10 g margin) |
-| Wing loading | 38.7 g/dm² | 38.0 g/dm² |
-| Stall speed | **7.9 m/s** (CL_max 1.0, est) | **8.7 m/s** (CL_max 0.8, est) |
+| All-up mass | **249 g** (1 g margin) | **245 g** (5 g margin) |
+| Wing loading | 39.6 g/dm² | 38.9 g/dm² |
+| Stall speed | **8.0 m/s** (CL_max 1.0, est) | **8.8 m/s** (CL_max 0.8, est) |
 | Tail | V-tail 2 × 150 mm, 2.5 dm², V_h 0.29 | fin 100 mm tall, 0.8 dm² |
 | Static margin (target) | 8% MAC (8%) | 5% MAC (5%) |
-| **Wing pivot / carriage centre (lock here)** | **x = 262 mm** | **x = 269 mm** |
-| Wing aero centre / CG / neutral point | 259 / 259 / 267 mm | 266 / 258 / 264 mm |
+| **Wing pivot / carriage centre (lock here)** | **x = 262 mm** | **x = 270 mm** |
+| Wing aero centre / CG / neutral point | 259 / 259 / 268 mm | 267 / 259 / 264 mm |
 | Battery centre | x = 112 mm | x = 112 mm |
 | Pitch from both halves +5° at 10 m/s (+ = nose up) | -0 mN·m | -11 mN·m |
-| Motor-off glide (1.35 × stall) | L/D 7.0 at 10.6 m/s, sink 1.51 m/s | L/D 6.9 at 11.8 m/s, sink 1.71 m/s |
-| Flight time, 3S 450 (guess-heavy) | ~15 min (15 W avg) | ~13 min (17 W avg) |
+| Motor-off glide (1.35 × stall) | L/D 7.0 at 10.7 m/s, sink 1.53 m/s | L/D 6.9 at 11.9 m/s, sink 1.73 m/s |
+| Flight time, 3S 450 (guess-heavy) | ~14 min (16 W avg) | ~12 min (18 W avg) |
 | Pitch trim with the motor off | V-tail trim tabs | reflex in the panels only (tailless plank) |
 
 ## 2. How small can the wing be?
@@ -31,12 +31,12 @@ Same straight wing shape scaled down, V-tail on, CG at 8% margin, 3505 motor:
 
 | Span | Area | Mass | Wing loading | Stall | Glide L/D | Touchdown energy |
 |---|---:|---:|---:|---:|---:|---:|
-| 760 mm | 8.6 dm² | 248 g | 29 g/dm² | 6.8 m/s | 8.3 | 11 J |
-| 700 mm | 7.7 dm² | 246 g | 32 g/dm² | 7.2 m/s | 7.9 | 12 J |
-| 650 mm | 6.8 dm² | 245 g | 36 g/dm² | 7.6 m/s | 7.4 | 13 J |
-| 600 mm ← chosen | 6.3 dm² | 244 g | 39 g/dm² | 7.9 m/s | 7.0 | 14 J |
-| 550 mm | 5.2 dm² | 242 g | 46 g/dm² | 8.6 m/s | 6.5 | 16 J |
-| 500 mm | 4.4 dm² | 241 g | 55 g/dm² | 9.4 m/s | 6.0 | 19 J |
+| 760 mm | 8.6 dm² | 253 g | 30 g/dm² | 6.9 m/s | 8.3 | 11 J |
+| 700 mm | 7.7 dm² | 252 g | 33 g/dm² | 7.2 m/s | 7.9 | 12 J |
+| 650 mm | 6.8 dm² | 250 g | 37 g/dm² | 7.7 m/s | 7.4 | 13 J |
+| 600 mm ← chosen | 6.3 dm² | 249 g | 40 g/dm² | 8.0 m/s | 7.0 | 14 J |
+| 550 mm | 5.2 dm² | 248 g | 47 g/dm² | 8.7 m/s | 6.5 | 17 J |
+| 500 mm | 4.4 dm² | 246 g | 56 g/dm² | 9.5 m/s | 6.0 | 20 J |
 
 The wing barely changes the mass (the body, motor and battery dominate), so a smaller wing mostly raises the stall speed and lowers the glide. 600 mm keeps stall under 8 m/s, which a firm throw with the motor running still clears. Below ~5.5 dm² (stall above ~8.5 m/s) hand launches get unreliable and the failsafe glide lands harder; that is the floor for this design.
 
@@ -78,14 +78,15 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 | Motor 3505 | 45.0 | 456 | est | kept (Nando) |
 | Prop 5in, rigid hinged swashplateless hub | 6.0 | 473 | guess |  |
 | Wing carriage, slides inside (CAD, LW-PLA) + 4 brass bushings | 10.3 | 262 | est | position set per setup |
-| Wing root hubs x2 (CAD, PLA) | 3.3 | 262 | est | like Nando's photo |
+| Wing root hubs x2 (CAD, PLA) | 6.6 | 262 | est | like Nando's photo; wings slide on, 1 M2 each |
+| Pivot sleeves x2 (CAD, PLA) + 2 M2 screws | 1.7 | 262 | est | on the spar stubs |
 | Servo pushrods x2, 1 mm steel | 1.0 | 262 | est |  |
 | Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides | 10.0 | 262 | est |  |
-| Wing spar horns x2 (CAD) | 1.6 | 262 | est |  |
-| Wing spars x2, CF tube 4x2 mm | 5.1 | 260 | est | 60% of semi-span, 14.6 g/m |
-| Wing panels x2 (5.7 dm²), 3 mm Depron, ~5% camber | 7.1 | 270 | est | 0.99 g/dm² + 25% tape/glue |
+| Wing spar horns x2 (CAD) | 1.0 | 262 | est |  |
+| Wing spars x2 + pivot stubs x2, CF tube 4x2 mm | 6.4 | 261 | est | spar to 50% semi-span + 75 mm stubs, 14.6 g/m |
+| Wing panels x2 (5.7 dm²), 3 mm Depron, ~5% camber | 6.8 | 270 | est | 0.99 g/dm² + 20% tape/glue |
 | V-tail panels + plug-in mount | 9.8 | 371 | est |  |
-| **Total** | **243.9** | **CG 259** | | |
+| **Total** | **249.4** | **CG 259** | | |
 
 ### B: straight wing, V-tail off (fin only)
 
@@ -107,15 +108,16 @@ The wing barely changes the mass (the body, motor and battery dominate), so a sm
 | Motor angle sensor board | 2.0 | 442 | guess |  |
 | Motor 3505 | 45.0 | 456 | est | kept (Nando) |
 | Prop 5in, rigid hinged swashplateless hub | 6.0 | 473 | guess |  |
-| Wing carriage, slides inside (CAD, LW-PLA) + 4 brass bushings | 10.3 | 269 | est | position set per setup |
-| Wing root hubs x2 (CAD, PLA) | 3.3 | 269 | est | like Nando's photo |
-| Servo pushrods x2, 1 mm steel | 1.0 | 269 | est |  |
-| Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides | 10.0 | 269 | est |  |
-| Wing spar horns x2 (CAD) | 1.6 | 269 | est |  |
-| Wing spars x2, CF tube 4x2 mm | 5.1 | 268 | est | 60% of semi-span, 14.6 g/m |
-| Wing panels x2 (5.7 dm²), 3 mm Depron, reflexed plate (Cm0 ≥ +0.02) | 7.1 | 277 | est | 0.99 g/dm² + 25% tape/glue |
+| Wing carriage, slides inside (CAD, LW-PLA) + 4 brass bushings | 10.3 | 270 | est | position set per setup |
+| Wing root hubs x2 (CAD, PLA) | 6.6 | 270 | est | like Nando's photo; wings slide on, 1 M2 each |
+| Pivot sleeves x2 (CAD, PLA) + 2 M2 screws | 1.7 | 270 | est | on the spar stubs |
+| Servo pushrods x2, 1 mm steel | 1.0 | 270 | est |  |
+| Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides | 10.0 | 270 | est |  |
+| Wing spar horns x2 (CAD) | 1.0 | 270 | est |  |
+| Wing spars x2 + pivot stubs x2, CF tube 4x2 mm | 6.4 | 268 | est | spar to 50% semi-span + 75 mm stubs, 14.6 g/m |
+| Wing panels x2 (5.7 dm²), 3 mm Depron, reflexed plate (Cm0 ≥ +0.02) | 6.8 | 277 | est | 0.99 g/dm² + 20% tape/glue |
 | Fin + plug-in mount | 5.6 | 373 | est |  |
-| **Total** | **239.7** | **CG 258** | | |
+| **Total** | **245.1** | **CG 259** | | |
 
 Still guesses in every table: board, wiring, sensor, prop (32 g). Weigh them and the 3505 first: with the 3505 the margin is single-digit grams.
 

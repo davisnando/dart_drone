@@ -30,14 +30,15 @@ Z_SPAR = 0.0   # mid-wing
 
 def wing_panel(sgn):
     span, root, tip, le = af.WINGS["straight"]
-    y0 = af.OD / 2 + 1.5
+    y0 = af.OD / 2 + 0.5 + af.SLEEVE_L
     y1 = span / 2
     pts = [(XS - 0.25 * root, y0), (XS + 0.75 * root, y0), (XS + 0.75 * tip, y1), (XS - 0.25 * tip, y1)]
     p = cq.Workplane("XY").polyline(pts).close().extrude(FOAM_T).translate((0, 0, Z_SPAR - FOAM_T / 2))
     dx = -af.SPAR_DX if sgn > 0 else af.SPAR_DX
     spar = cq.Workplane("XZ").center(XS + dx, Z_SPAR).circle(2.0).extrude(-(y1 * 0.6)).translate((0, -20, 0))
-    hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 1, 0))
-    p = p.translate((dx, 0, 0)).union(spar).union(hub)
+    hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 0.5, 0))
+    sleeve = af.pivot_sleeve().translate((XS + dx, af.OD / 2 + 0.5, 0))
+    p = p.translate((dx, 0, 0)).union(spar).union(hub).union(sleeve)
     return p if sgn > 0 else p.mirror("XZ")
 
 
@@ -148,20 +149,24 @@ def detail():
         rod = cq.Workplane("YZ").workplane(offset=min(arm_x, spar_x)).center(af.SERVO_H / 2, zc + 8).circle(0.6).extrude(abs(arm_x - spar_x))
         items += [(horn, "#dfe6e9"), (rod, "#e17055")]
     for sgn, dx in ((1, -af.SPAR_DX), (-1, af.SPAR_DX)):
-        y0, y1 = (-20, 120) if sgn > 0 else (-120, 20)
+        y0, y1 = (-20, af.OD / 2 + 0.5 + af.SLEEVE_L) if sgn > 0 else (-(af.OD / 2 + 0.5 + af.SLEEVE_L), 20)
         spar = cq.Workplane("XZ").workplane(offset=-y0).center(XS + dx, 0).circle(2.0).extrude(-(y1 - y0))
         items.append((spar, "#111111"))
-        hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 1, 0))
+        ex = 22 if sgn > 0 else 0     # right-hand wing shown pulled off its stub
+        sleeve = af.pivot_sleeve().translate((XS + dx, af.OD / 2 + 0.5, 0))
+        hub = af.wing_root_hub().translate((XS + dx, af.OD / 2 + 0.5 + ex, 0))
+        items.append((sleeve if sgn > 0 else sleeve.mirror("XZ"), "#fdcb6e"))
         items.append((hub if sgn > 0 else hub.mirror("XZ"), "#5aa9e6"))
     fig = plt.figure(figsize=(9, 6.5))
     ax = fig.add_axes([0, 0, 1, 0.93], projection="3d")
     render(items, ax, 35, -120)
     ax.set_xlim(XS - 60, XS + 60)
-    ax.set_ylim(-60, 60)
+    ax.set_ylim(-70, 70)
     ax.set_zlim(-35, 25)
-    ax.set_box_aspect((120, 120, 60), zoom=1.3)
+    ax.set_box_aspect((120, 140, 60), zoom=1.25)
     fig.suptitle("Wing section cut-away: carriage (green), servos on their sides one behind the other,\n"
-                 "pushrods (red) to the horns on each spar; spars leave through the side slots", fontsize=10)
+                 "pushrods (red) to the horns on each spar stub. Stubs leave through the side slots and carry a D-flat\n"
+                 "sleeve (yellow); each wing root hub (blue) slides on and locks with one M2 screw from below (right wing shown off)", fontsize=10)
     out = HERE / "render_wing_detail.png"
     fig.savefig(out, dpi=130)
     print(out)

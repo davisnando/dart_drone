@@ -142,13 +142,14 @@ def parts(c: Config, x_ac, batt_x):
         ("Motor 3505", 45.0, TAIL_END + 6, "est", "kept (Nando)"),
         ("Prop 5in, rigid hinged swashplateless hub", 6.0, PROP_X, "guess", ""),
         ("Wing carriage, slides inside (CAD, LW-PLA) + 4 brass bushings", cadp("wing_carriage")[0] + 1.2, x_saddle, "est", "position set per setup"),
-        ("Wing root hubs x2 (CAD, PLA)", cadp("wing_root_hub")[0], x_saddle, "est", "like Nando's photo"),
+        ("Wing root hubs x2 (CAD, PLA)", cadp("wing_root_hub")[0], x_saddle, "est", "like Nando's photo; wings slide on, 1 M2 each"),
+        ("Pivot sleeves x2 (CAD, PLA) + 2 M2 screws", cadp("pivot_sleeve")[0] + 0.6, x_saddle, "est", "on the spar stubs"),
         ("Servo pushrods x2, 1 mm steel", 1.0, x_saddle, "est", ""),
         ("Wing servos x2 (5 g, >=1.5 kg·cm, MG), inline on their sides", 10.0, x_saddle, "est", ""),
         ("Wing spar horns x2 (CAD)", cadp("wing_root_horn")[0], x_saddle, "est", ""),
-        ("Wing spars x2, CF tube 4x2 mm", 2 * (c.span / 2 - 10) / 1000 * 0.6 * 14.6, (x_saddle + x_ac) / 2, "est", "60% of semi-span, 14.6 g/m"),
-        (f"Wing panels x2 ({panel_area_dm2:.1f} dm²), {c.airfoil}", panel_area_dm2 * 0.99 * 1.25, x_ac + 0.1 * w["mac"], "est",
-         "0.99 g/dm² + 25% tape/glue"),
+        ("Wing spars x2 + pivot stubs x2, CF tube 4x2 mm", (2 * (c.span / 2 - 10) / 1000 * 0.5 + 2 * 0.075) * 14.6, (x_saddle + x_ac) / 2, "est", "spar to 50% semi-span + 75 mm stubs, 14.6 g/m"),
+        (f"Wing panels x2 ({panel_area_dm2:.1f} dm²), {c.airfoil}", panel_area_dm2 * 0.99 * 1.2, x_ac + 0.1 * w["mac"], "est",
+         "0.99 g/dm² + 20% tape/glue"),
         ("V-tail panels + plug-in mount" if c.tail == "vtail" else "Fin + plug-in mount", t["mass"], t["x_ac"], "est", ""),
     ]
     return rows
