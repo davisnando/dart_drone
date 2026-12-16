@@ -47,7 +47,7 @@ ETA_PROP_CRUISE, ETA_DRIVE, USABLE, MANEUVER = 0.55, 0.80, 0.75, 1.3
 #              adapter plate + mjbots moteus-c1 FOC controller in the tail, external AS5047P encoder behind the motor; fixed V-tail.
 #  "custom":   Nando's 40x40 STM32F405 FC + FOC ESC in the rails; cyclic gives pitch/yaw under power, V-tail fixed.
 ELECTRONICS = "offshelf"
-PACK_MAH, PACK_G = 300, 26.0   # 3S 300 mAh (recommended cut to stay under 250 g; 450 mAh pack is ~38 g)
+PACK_MAH, PACK_G = 450, 38.0   # 3S 450 mAh (Nando 00:03: use 450; 300 mAh = 26 g)
 PACK_WH = 11.1 * PACK_MAH / 1000
 
 

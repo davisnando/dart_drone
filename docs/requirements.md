@@ -50,7 +50,7 @@ v2 is a conventional small camera plane.
 - Swashplateless pusher (custom option) (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 300 mAh pack and airfoil wings: ~230 g (V-tail) / ~228 g (fin only), ~12 min. The 250 g limit stays hard: if weighed
+- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 450 mAh pack (Nando 00:03, Dec 17) and off-the-shelf electronics: ~230 g (V-tail) / ~228 g (fin only), ~15 min (est). The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

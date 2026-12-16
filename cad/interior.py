@@ -17,7 +17,7 @@ import airframe as af  # noqa: E402
 # [spec] datasheet sizes, mm: (L along x, W along y, H along z)
 CAMERA = (16.5, 13.44, 12.36)       # DJI O4 Air Unit camera module
 VTX = (30.0, 30.0, 6.0)             # DJI O4 Air Unit transmission module, flat above the FC
-PACK = (48.0, 17.0, 17.0)           # 3S 300 mAh LiPo, e.g. Lumenier/GNB/Tattu 300 3S XT30 class
+PACK = (57.0, 30.0, 17.0)           # 3S 450 mAh LiPo, XT30 (e.g. GNB/Tattu 450 3S class; Nando 00:03)
 XT30 = (16.0, 10.0, 5.5)            # XT30 pair + lead bend
 GPS = (15.0, 15.0, 5.2)             # HGLRC M100 Mini (M10), glued under the hatch cover, sky up
 RX = (13.0, 11.0, 3.0)              # RadioMaster RP1 V2 (ELRS 2.4 GHz), under the FC
@@ -44,7 +44,7 @@ def components(batt_x, pivot_x):
     top = 15.5   # wire run along the top inside: clear of the servos, frame and discs
     c = {
         "camera (O4)": (box(CAMERA, af.WALL + CAMERA[0] / 2 + 0.5, 0, 0), "#2d3436"),
-        "battery 3S 300": (box(PACK, batt_x, 0, floor_z + PACK[2] / 2), "#e84393"),
+        "battery 3S 450": (box(PACK, batt_x, 0, floor_z + PACK[2] / 2), "#e84393"),
         "XT30": ((box(XT30, batt_x + PACK[0] / 2 + XT30[0] / 2 + 1, 0, floor_z + 4) if CUSTOM else
                   box(XT30, batt_x + 16, 0, floor_z + PACK[2] + XT30[2] / 2 + 0.3)), "#fdcb6e"),
         "GPS M100 Mini": (box(GPS, (af.NOSE_END + af.BATT_END) / 2, 0, (af.ID / 2 - 9 ** 2 / af.ID) - 1.0 - GPS[2] / 2), "#00b894"),
