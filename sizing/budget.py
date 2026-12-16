@@ -22,8 +22,8 @@ MASS_LIMIT = 250     # g, EASA open A1 sub-250 g (hard limit)
 # ---------------------------------------------------------------- body (mm, x from nose tip)
 BODY_OD = 46.0
 R = BODY_OD / 2
-NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 65, 125, 180, 300, 400   # EXT_END = start of the tail section
-PROP_X = 423
+NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 55, 110, 165, 285, 370   # EXT_END = start of the tail section
+PROP_X = 388
 SADDLE_L = 80.0   # wing section length
 SPACER_TOTAL = 40.0
 SADDLE_RANGE = (ELEC_END + 40.0, ELEC_END + 80.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
@@ -32,8 +32,8 @@ BATT_RANGE = (45, BATT_END - 25)  # pack centre: from reaching into the nose to 
 BATT_DEFAULT = (NOSE_END + BATT_END) / 2                # pack centred in its bay
 
 # tail plug-ins (both sit on the same socket on top of the tail section)
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 315.0, 80.0, 55.0, 120.0, 35.0
-FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 315.0, 80.0, 50.0, 85.0
+VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 290.0, 62.0, 45.0, 110.0, 35.0
+FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 290.0, 62.0, 40.0, 75.0
 TAIL_CLA, ETA_T = 3.0, 0.9
 
 # drag, propulsion
@@ -62,12 +62,12 @@ class Config:
 # Nando 2026-12-16 21:09: straight wing, smaller (sweep dropped). 600 mm is about the smallest that still
 # hand-launches and glides well: below ~5.5 dm² stall passes ~8.5 m/s (see the size sweep in BUDGET.md §2).
 CONFIGS = [
-    Config("A: straight wing + V-tail", 0, 520, 110, 80, 1.1, 5.7, 0.78, "vtail", 0.08,
+    Config("A: straight wing + V-tail", 0, 480, 100, 75, 1.1, 5.7, 0.78, "vtail", 0.08,
            "NACA 3409, hot-wire EPS core"),
-    Config("B: straight wing, V-tail off (fin only)", 0, 520, 110, 80, 0.9, 5.5, 0.75, "fin", 0.05,
+    Config("B: straight wing, V-tail off (fin only)", 0, 480, 100, 75, 0.9, 5.5, 0.75, "fin", 0.05,
            "9% reflex (Cm0 +0.02), hot-wire EPS core"),
 ]
-SIZE_SWEEP = [(600, 120, 90), (560, 115, 85), (520, 110, 80), (480, 100, 75), (440, 95, 70)]
+SIZE_SWEEP = [(560, 115, 85), (520, 110, 80), (480, 100, 75), (440, 95, 70), (400, 85, 65)]
 
 
 # ---------------------------------------------------------------- geometry helpers
@@ -146,7 +146,7 @@ def parts(c: Config, x_ac, batt_x):
         ("Motor plate, 1.5 mm CF", 2.0, TAIL_END - 1, "est", ""),
         ("Wiring, connectors, screws", 12.0, 200, "guess", ""),
         ("Motor angle sensor board", 2.0, TAIL_END - 8, "guess", ""),
-        ("Motor 3505", 45.0, TAIL_END + 6, "est", "kept (Nando)"),
+        ("Motor 2205 class (e.g. 2205 2300-2600 KV)", 28.0, TAIL_END + 5, "est", "Nando 22:46: back to the smaller motor"),
         ("Prop 5in, rigid hinged swashplateless hub", 6.0, PROP_X, "guess", ""),
         ("Pivot frame (CAD) + 4 brass bushings", cadp("pivot_frame")[0] + 1.2, x_saddle, "est", "glued in the wing section"),
         ("Pivot discs x2, 20 mm flush (CAD) + 4 M2 heat-set inserts", cadp("pivot_disc")[0] + 4 * 0.25, x_saddle, "est", ""),
@@ -295,7 +295,7 @@ def main():
     w_("")
 
     w_("## 2. How small can the wing be?\n")
-    w_("Same straight wing shape scaled down, V-tail on, CG at 8% margin, 3505 motor:\n")
+    w_("Same straight wing shape scaled down, V-tail on, CG at 8% margin, 2205-class motor:\n")
     w_("| Span | Area | Mass | Wing loading | Stall | Glide L/D | Touchdown energy |")
     w_("|---|---:|---:|---:|---:|---:|---:|")
     for span, rc, tc in SIZE_SWEEP:
@@ -308,9 +308,9 @@ def main():
         w_(f"| {span} mm{mark} | {gs['S']*100:.1f} dm² | {rs['m']:.0f} g | {rs['m']/(gs['S']*100):.0f} g/dm² | {vs:.1f} m/s | {ld:.1f} | "
            f"{0.5*rs['m']/1000*(1.35*vs)**2:.0f} J |")
     w_("\nThe wing barely changes the mass (the body, motor and battery dominate), so a smaller wing mostly raises the stall "
-       "speed and lowers the glide. Nando 2026-12-16 22:12 asked for a smaller plane: 520 mm (stall ~8.2 m/s with the NACA 3409 "
-       "wing) is the smallest that still hand-launches reliably and glides near 7.5:1 motor-off. Stall above ~8.5 m/s "
-       "(480 mm and below) makes hand launches unreliable and the failsafe glide land harder; that is the floor for this design.\n")
+       "speed and lowers the glide. Nando 2026-12-16 22:46: smaller motor and a much smaller plane. With the 2205 the plane is ~20 g lighter, so "
+       "480 mm puts stall at ~8.5 m/s, right on the floor. Stall above ~8.5 m/s "
+       "(440 mm and below) makes hand launches unreliable and the failsafe glide land harder; that is the floor for this design.\n")
     w_("## 3. What the numbers say\n")
     w_("- **Wing position.** Each setup needs the wing at a different place (spacer rings); mark them on the body and balance on the "
        "spar line before the first flight of each setup.")
@@ -338,8 +338,7 @@ def main():
         for name, mm, x, src, note in r["rows"]:
             w_(f"| {name} | {mm:.1f} | {x:.0f} | {src} | {note} |")
         w_(f"| **Total** | **{r['m']:.1f}** | **CG {r['cg']:.0f}** | | |\n")
-    w_("Still guesses in every table: board, wiring, sensor, prop (32 g). Weigh them and the 3505 first: "
-       "with the 3505 the margin is single-digit grams.\n")
+    w_("Still guesses in every table: board, wiring, sensor, prop (32 g). Weigh them and the motor first.\n")
     Path(__file__).with_name("BUDGET.md").write_text("\n".join(out) + "\n")
     print("\n".join(out))
 

@@ -6,7 +6,7 @@ Masses are what `sizing/budget.py` assumes; replace with scale readings.
 |---|---:|---|---:|---|
 | FC + FOC ESC 40x40 (STM32F405, 2-4S, 30 A) | 1 | Nando's board | 12 g (guess) | have |
 | Motor angle sensor board | 1 | Nando's board | 2 g (guess) | have |
-| Motor | 1 | 3505 (45 g est), or a ~27 g 2205/2206 class (see BUDGET.md §7) | | decision |
+| Motor | 1 | 2205 class, ~2300-2600 KV on 3S, 16 x 16 mount, bell ~28 mm (Nando 22:46) | ~28 g | to buy |
 | Prop | 1 | 5" 2-blade on the rigid hinged swashplateless hub | 6 g (guess) | reuse/print |
 | Battery | 1 | 3S 300 mAh LiPo, XT30, ≤48 x 17 x 17 mm (e.g. Lumenier 300 3S 75C, GNB 300 3S) | 26 g (spec) | to buy |
 | Wing servos | 2 | KST X06 V6: 20 x 7 x 16.6 mm, steel gears, 1.5 kg·cm at 6 V (0.8 at 3.8 V). Power from a 6-8 V BEC, not 5 V | 6 g (spec) | to buy |

@@ -36,10 +36,14 @@ v2 is a conventional small camera plane.
 - **Smaller plane** (Nando 2026-12-16 22:12): span 520 mm (110/80 chord, 4.9 dm², stall ~8.2 m/s), body 400 mm
   (was 450), V-tail 2 x 120 mm (80/55 chord). 520 mm is the floor: below it stall passes ~8.5 m/s and hand launch
   and the failsafe glide get unreliable. Fin-only setup B stalls ~9.1 m/s at this size: V-tail setup A preferred.
+- **Smaller motor, smaller plane** (Nando 2026-12-16 22:46): 2205-class motor (~28 g) replaces the 3505. Span 480 mm
+  (100/75 chord, 4.2 dm²), body 370 mm, V-tail 2 x 110 mm (62/45 chord). ~209 g, stall ~8.5 m/s: this is the floor;
+  smaller raises stall past what a hand launch and the failsafe glide handle. Fin-only setup B (stall ~9.4 m/s) is
+  below the floor at this size: fly setup A.
 - Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Keep the 3505 (Nando 2026-12-16). With a 3S 300 mAh pack and airfoil wings: ~230 g (V-tail) / ~228 g (fin only), ~12 min. The 250 g limit stays hard: if weighed
+- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 300 mAh pack and airfoil wings: ~230 g (V-tail) / ~228 g (fin only), ~12 min. The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules

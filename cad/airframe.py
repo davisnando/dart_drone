@@ -26,14 +26,14 @@ M2_CLEAR = 2.2
 M2_TAP = 1.7
 
 # section stations (x from nose tip, mm)
-NOSE_END = 65.0      # nose: camera
-BATT_END = 125.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
-ELEC_END = 180.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
+NOSE_END = 55.0      # nose: camera
+BATT_END = 110.0     # battery bay: 3S 450 LiPo, slides (into the nose if needed) to trim CG
+ELEC_END = 165.0     # electronics: 40x40 FC/ESC lengthwise, RX, GPS
 SPACERS = (10.0, 10.0, 20.0)   # spacer rings: put them in front of or behind the wing section
 WING_SEC_L = 80.0
 EXT_END = ELEC_END + sum(SPACERS) + WING_SEC_L   # = 300, tail section starts here
 WING_SEC_X0 = ELEC_END + 20.0  # nominal: 20 mm of spacers in front -> pivot at x = 240
-TAIL_END = 400.0     # tail: plug-in tail socket, motor mount face
+TAIL_END = 370.0     # tail: plug-in tail socket, motor mount face
 # Mid-wing (Nando 2026-12-16): the wing halves bolt to a 20 mm round disc in each body side, flush with
 # the body (Nando's rocket-fin photo). Each disc is the end of a short pivot shaft in a frame inside the
 # wing section; two servos sit one behind the other and drive the discs through horns and pushrods.
@@ -43,16 +43,16 @@ DISC_D, DISC_T = 20.0, 4.0       # flush disc; 2 M2 heat-set inserts at x = +-6 
 DISC_SCREW_DX = 6.0
 BOSS_D = 10.0                    # boss behind the disc, turns in the frame bearing
 WINGS = {  # span, root chord, tip chord, LE sweep (deg) - match sizing/budget.py CONFIGS
-    "straight": (520.0, 110.0, 80.0, 0.0),
+    "straight": (480.0, 100.0, 75.0, 0.0),
 }
 PIVOT_FRAC = 0.25
 WING_TRAVEL = 12   # deg each way the wing half turns (servo travel, incl. trim)
 
 # plug-in tail: a curved base that screws onto the top of the tail section, carrying either
 # the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
-PLUG_X0, PLUG_L = 315.0, 80.0
-VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 80.0, 55.0, 120.0, 35.0
-FIN_ROOT_C, FIN_TIP_C, FIN_H = 80.0, 50.0, 85.0
+PLUG_X0, PLUG_L = 290.0, 55.0
+VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 62.0, 45.0, 110.0, 35.0
+FIN_ROOT_C, FIN_TIP_C, FIN_H = 62.0, 40.0, 75.0
 FOAM_SLOT = 3.4
 PLUG_SCREW_X = (PLUG_X0 + 15, PLUG_X0 + PLUG_L - 25)
 ANT_X = EXT_END + 8.0   # O4 antenna exit on top of the tail section
@@ -73,11 +73,11 @@ PCB_W, PCB_T = 40.0, 1.6
 TRAY_Z, TRAY_T = 4.8, 1.2   # O4 tray slot above the FC (module bottom at TRAY_Z + TRAY_T/2)
 RAIL_SLOT = PCB_T + 0.3
 
-# motor: 3505 (35 mm stator, 5 mm stack) [Nando's choice]. Bell ~42 mm OD [est],
+# motor: 2205-class (Nando 2026-12-16 22:46: back to the smaller motor), ~28 g, bell ~28 mm OD [est],
 # mount M3 on 19x19 [guess; set from the chosen motor's drawing]
-MOTOR_BELL_D = 42.0
-MOTOR_PATTERN = 19.0
-MOTOR_CENTER_HOLE = 10.0
+MOTOR_BELL_D = 28.0
+MOTOR_PATTERN = 16.0
+MOTOR_CENTER_HOLE = 7.0
 M3_CLEAR = 3.2
 MOUNT_T = 3.0
 
@@ -85,7 +85,7 @@ MOUNT_T = 3.0
 PROP_D = 127.0
 GUARD_D = PROP_D + 12.0
 GUARD_RING_W, GUARD_RING_T = 6.0, 1.6
-PROP_X = 423.0
+PROP_X = 388.0
 
 PLA = 1.24   # g/cm3
 LWPLA = 0.75 # g/cm3, LW-PLA foamed at ~230 C [est]
@@ -189,12 +189,12 @@ def tail():
     # tail tapers to the motor: full OD to ~30 mm at the motor face
     L = TAIL_END - EXT_END
     prof = (cq.Workplane("XY").moveTo(EXT_END, 0).lineTo(EXT_END, OD / 2)
-            .lineTo(TAIL_END - 12, OD / 2)
+            .lineTo(TAIL_END - 26, OD / 2)
             .lineTo(TAIL_END, MOTOR_BELL_D / 2)
             .lineTo(TAIL_END, 0).close())
     outer = prof.revolve(360, (0, 0, 0), (1, 0, 0))
     inner = (cq.Workplane("XY").moveTo(EXT_END - 1, 0).lineTo(EXT_END - 1, ID / 2)
-             .lineTo(TAIL_END - 12, ID / 2)
+             .lineTo(TAIL_END - 26, ID / 2)
              .lineTo(TAIL_END - MOUNT_T, MOTOR_BELL_D / 2 - WALL - 1)
              .lineTo(TAIL_END - MOUNT_T, 0).close().revolve(360, (0, 0, 0), (1, 0, 0)))
     t = outer.cut(inner)
