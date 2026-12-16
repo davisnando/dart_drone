@@ -25,6 +25,10 @@ add("pivot_frame", af.pivot_frame().translate((XS - NOM, 0, 0)), "#3fa34d", "mec
 add("vtx_tray", af.vtx_tray(), "#3fa34d", "mount")
 if af.ELECTRONICS == "custom":
     add("sensor_mount", af.sensor_mount(), "#3fa34d", "mount")
+elif af.ELECTRONICS == "moteus":
+    add("sensor_mount", af.sensor_mount(), "#3fa34d", "mount")
+    add("fc_plate", af.fc_plate(), "#3fa34d", "mount")
+    add("moteus_tray", af.moteus_tray(), "#3fa34d", "mount")
 else:
     add("fc_plate", af.fc_plate(), "#3fa34d", "mount")
     add("tail_servo_tray", af.tail_servo_tray(), "#3fa34d", "mount")

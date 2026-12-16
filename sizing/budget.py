@@ -43,6 +43,8 @@ ETA_PROP_CRUISE, ETA_DRIVE, USABLE, MANEUVER = 0.55, 0.80, 0.75, 1.3
 # Electronics (Nando 2026-12-16 23:02): off-the-shelf by default, his custom FOC board kept as an option.
 #  "offshelf": Matek F405-miniTE (28x28, 5 g, 20x20 mount) on an adapter plate in the rails + 30 A AM32/BLHeli ESC.
 #              A plain ESC can't do swashplateless cyclic, so pitch/yaw come from ruddervators on the V-tail (2 micro servos).
+#  "moteus":   off-the-shelf cyclic (Nando 23:21, after jyjblrd/single-propeller-drone): Matek H743-MINI V3 (CAN) under the
+#              adapter plate + mjbots moteus-c1 FOC controller in the tail, external AS5047P encoder behind the motor; fixed V-tail.
 #  "custom":   Nando's 40x40 STM32F405 FC + FOC ESC in the rails; cyclic gives pitch/yaw under power, V-tail fixed.
 ELECTRONICS = "offshelf"
 PACK_MAH, PACK_G = 300, 26.0   # 3S 300 mAh (recommended cut to stay under 250 g; 450 mAh pack is ~38 g)
@@ -143,6 +145,10 @@ def parts(c: Config, x_ac, batt_x):
             ("ESC 30 A AM32/BLHeli_S single, with leads", 7.0, EXT_END + 42, "est", "on the tail floor, short motor leads"),
             ("Ruddervator servos x2 (EMAX ES9251 II, 4 g) + pushrods + tail tray (CAD)", 2 * 4.0 + 1.0 + cadp("tail_servo_tray")[0], EXT_END + 18, "spec", "in the tail section, pitch/yaw")])
           if ELECTRONICS == "offshelf" else
+          [("FC Matek H743-MINI V3 (36x28, 7 g, CAN) on adapter plate (CAD)", 7.0 + 0.4 + cadp("fc_plate")[0], (BATT_END + ELEC_END) / 2, "spec", "plate slides in the FC rails"),
+           ("moteus-c1 FOC controller (38x38x9, 8.9 g) + tray (CAD) + CAN lead", 8.9 + 1.0 + cadp("moteus_tray")[0], EXT_END + 30, "spec", "in the tail section, cyclic via CAN-FD"),
+           ("AS5047P encoder breakout + shaft magnet, SPI to moteus", 1.5, TAIL_END - 12, "est", "on the sensor mount behind the motor")]
+          if ELECTRONICS == "moteus" else
           [("FC + FOC ESC board 40x40", 12.0, (BATT_END + ELEC_END) / 2, "guess", "weigh Nando's board")]),
         ("RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna", 2.2, 170, "spec", "under the FC, antenna along the floor"),
         ("HGLRC M100 Mini GPS (M10), for return-to-launch", 2.6, 122, "spec", "under the hatch cover, sky up"),
@@ -300,7 +306,7 @@ def main():
         p = D * v / (ETA_PROP_CRUISE * ETA_DRIVE) * MANEUVER
         return f"~{PACK_WH*USABLE/p*60:.0f} min ({p:.0f} W avg)"
     row(f"Flight time, 3S {PACK_MAH} (guess-heavy)", ftime)
-    row("Pitch trim with the motor off", lambda c, g, r: ("V-tail ruddervators" if ELECTRONICS == "offshelf" else "V-tail trim tabs") if c.tail == "vtail"
+    row("Pitch trim with the motor off", lambda c, g, r: ("V-tail ruddervators" if ELECTRONICS == "offshelf" else "V-tail trim tabs, cyclic under power") if c.tail == "vtail"
         else "reflex airfoil only (tailless plank)")
     w_("")
 

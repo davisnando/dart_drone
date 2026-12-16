@@ -7,6 +7,9 @@ Masses are what `sizing/budget.py` assumes; replace with scale readings.
 | Flight controller (default) | 1 | Matek F405-miniTE: 28 x 28 mm, 20 x 20 mount, 5 g, ArduPlane, 10 V BEC for the O4. Hangs under `fc_plate` in the rails | 5 g (spec) | to buy |
 | ESC (default) | 1 | 30 A single ESC, AM32 or BLHeli_S, ~24 x 13 mm, on the tail floor | ~7 g | to buy |
 | Ruddervator servos (default) | 2 | EMAX ES9251 II, 18 x 7.9 x 16.8 mm, in `tail_servo_tray`; pushrods up through the tail plug-in | 4 g (spec) | to buy |
+| Option "moteus": FC | 1 | Matek H743-MINI V3: 36 x 28 mm, 20 x 20 mount, 7 g, CAN port, 8 V BEC for the O4. Same adapter plate | 7 g (spec) | option |
+| Option "moteus": FOC controller | 1 | mjbots moteus-c1: 38 x 38 x 9 mm, 8.9 g, 10-51 V, 20 A peak / 5 A cont. uncooled, CAN-FD, ~$69. On `moteus_tray` in the tail section | 8.9 g (spec) | option |
+| Option "moteus": encoder | 1 | AS5047P breakout on `sensor_mount` behind the motor + diametric magnet on the shaft end, SPI to the moteus aux port | ~1.5 g | option |
 | Option: FC + FOC ESC 40x40 (STM32F405, 2-4S, 30 A) | 1 | Nando's board, straight in the rails; enables swashplateless cyclic and a fixed V-tail. Set `ELECTRONICS = "custom"` in `cad/airframe.py` and `sizing/budget.py` | 12 g (guess) | option |
 | Motor angle sensor board | 1 | Nando's board, custom FOC option only | 2 g (guess) | option |
 | Motor | 1 | 2205 class, ~2300-2600 KV on 3S, 16 x 16 mount, bell ~28 mm (Nando 22:46) | ~28 g | to buy |

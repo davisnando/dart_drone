@@ -45,6 +45,8 @@ v2 is a conventional small camera plane.
   ruddervators (30% chord, 2 servos in the tail): pitch/yaw from the V-tail, roll from the wing halves. The custom FOC
   board stays a drop-in option (`ELECTRONICS = "custom"`): fixed V-tail, cyclic for pitch/yaw. Fin-only setup B needs
   the custom board (no pitch control otherwise).
+- **Third option "moteus"** (Nando 23:21, after jyjblrd/single-propeller-drone): off-the-shelf cyclic with a Matek
+  H743-MINI V3 (CAN) + mjbots moteus-c1 + AS5047P encoder; fixed V-tail; ~215 g. Mind the moteus 10 V minimum on 3S.
 - Swashplateless pusher (custom option) (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor

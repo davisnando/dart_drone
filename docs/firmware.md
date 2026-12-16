@@ -38,3 +38,11 @@ Stock ArduPlane, no custom code. Outputs: wing half L and R as `SERVOn_FUNCTION`
 so they move opposite for roll; V-tail as 79/80 (VTail left/right) for pitch and yaw; motor as 70 (throttle).
 Collective lift from both wing halves is not used for pitch (the pivot sits at the CG). Failsafe settings unchanged
 (see `docs/failsafe.md`); in the glide-down the ESC just stops the motor (no parked-prop control without FOC).
+
+## Option "moteus" (cyclic without a custom board)
+Reference: github.com/jyjblrd/single-propeller-drone (single-prop drone) uses an ArduPilot fork as FC and a moteus
+fork as motor controller. Here: Matek H743-MINI V3 runs ArduPlane and talks to the moteus-c1 over CAN-FD; the moteus
+runs FOC from an external AS5047P encoder and adds the per-revolution torque modulation (cyclic) commanded by the FC.
+Status: the cyclic lives in those forks; their code was not reviewed in this project yet, so treat it as unproven.
+Check before buying: the moteus-c1 minimum input is 10 V. A 3S pack under load late in the flight sits near that;
+set the battery failsafe (and RTL/glide) at 10.8 V under load, or move to 4S.

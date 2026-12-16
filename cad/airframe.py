@@ -71,9 +71,13 @@ PACK_L, PACK_W, PACK_H = 50.0, 31.0, 17.0   # bay sized for a 4S 450 too
 # Electronics (Nando 2026-12-16 23:02), keep in step with sizing/budget.py ELECTRONICS:
 #  "offshelf": Matek F405-miniTE (28x28, 20x20 mount) hanging under an adapter plate in the FC rails, RX on top of
 #              the plate, 30 A ESC + 2 ruddervator servos in the tail section, V-tail with hinged ruddervators.
+#  "moteus":   Matek H743-MINI V3 (CAN) under the adapter plate, RX on top; mjbots moteus-c1 (38x38x9) flat on a tray in the
+#              tail section; AS5047P encoder on the sensor mount behind the motor (SPI to the moteus); fixed V-tail, cyclic.
 #  "custom":   Nando's 40x40 FC + FOC ESC directly in the rails, RX cradle on the floor, angle sensor, fixed V-tail.
 ELECTRONICS = "offshelf"
-MINI_FC = (28.0, 28.0, 1.6)
+MINI_FC = (36.0, 28.0, 1.6) if ELECTRONICS == "moteus" else (28.0, 28.0, 1.6)
+MOTEUS = (38.0, 38.0, 9.0)
+MOTEUS_X = EXT_END + 26.0
 ESC_BOX = (24.0, 13.0, 5.0)
 RUD_SERVO = (18.0, 7.9, 16.8)     # EMAX ES9251 II [spec], upright, shaft up
 RUD_X = EXT_END + 16.0
@@ -556,6 +560,19 @@ def tail_servo_tray():
     return t.intersect(tube(EXT_END, TAIL_END, ID - 0.3, 0.01))
 
 
+def moteus_tray():
+    """moteus option: a 40 mm wide plate glued in the tail section, the moteus-c1 on 4 M2 standoffs on its
+    30.5 x 30.5 pattern [check against the c1 drawing], flat and level with the axis; phase leads straight back."""
+    x = MOTEUS_X
+    z = -MOTEUS[2] / 2 - 4.5
+    t = cq.Workplane("XY").box(MOTEUS[0] + 2, 40, 1.6).translate((x, 0, z))
+    t = t.cut(cq.Workplane("XY").box(MOTEUS[0] - 12, 24, 3).translate((x, 0, z)))
+    for dx in (-15.25, 15.25):
+        for dy in (-15.25, 15.25):
+            t = t.union(cq.Workplane("XY").circle(2.2).circle(0.9).extrude(2.5).translate((x + dx, dy, z + 0.8)))
+    return t.intersect(tube(EXT_END, TAIL_END, ID - 0.3, 0.01))
+
+
 def sensor_mount():
     """Angle sensor board mount: ring glued inside the tail cone just ahead of the motor plate, two M2 standoffs
     on a 16 mm pattern [guess: set from Nando's sensor board]. Magnet on the motor shaft end faces the sensor."""
@@ -583,6 +600,7 @@ PARTS = {
     "vtx_tray": (vtx_tray, PLA_SMALL, 1),
     "fc_plate": (fc_plate, PLA_SMALL, 1),               # off-the-shelf FC only
     "tail_servo_tray": (tail_servo_tray, PLA_SMALL, 1), # off-the-shelf only
+    "moteus_tray": (moteus_tray, PLA_SMALL, 1),         # moteus option only
     "sensor_mount": (sensor_mount, PLA_SMALL, 1),
     "wing_root_hub": (wing_root_hub, PLA, 2),           # thin shell + screw towers; CG in the part's own frame
     "wing_root_hub_reflex": (lambda: wing_root_hub("B"), PLA, 2),   # V-tail off (B) wing
@@ -596,7 +614,8 @@ PARTS = {
     "guard": (guard, PLA, 1),                     # bench only, not flown
 }
 NOT_FLOWN_TOGETHER = {"guard", "fin_mount", "wing_root_hub_reflex"} | (
-    {"sensor_mount"} if ELECTRONICS == "offshelf" else {"fc_plate", "tail_servo_tray"})
+    {"offshelf": {"sensor_mount", "moteus_tray"}, "moteus": {"tail_servo_tray"},
+     "custom": {"fc_plate", "tail_servo_tray", "moteus_tray"}}[ELECTRONICS])
 NOT_PRINTED = {"wing_core", "wing_core_reflex", "vtail_core", "fin_core"}
 
 

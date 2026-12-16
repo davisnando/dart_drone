@@ -23,6 +23,7 @@ GPS = (15.0, 15.0, 5.2)             # HGLRC M100 Mini (M10), glued under the hat
 RX = (13.0, 11.0, 3.0)              # RadioMaster RP1 V2 (ELRS 2.4 GHz), under the FC
 FC = (40.0, 40.0, 6.0)              # Nando's STM32F405 FC + FOC ESC, 1.6 mm board + parts, on the rails at z = 0
 CUSTOM = af.ELECTRONICS == "custom"
+MOTEUS = af.ELECTRONICS == "moteus"
 SENSOR_D, SENSOR_T = 20.0, 3.0      # Nando's motor angle sensor board, behind the motor face [guess]
 SERVO = (af.SERVO_L, af.SERVO_H, af.SERVO_W)   # KST X06 V6: 20 x 7 x 16.6 case, on its side, shaft along y
 
@@ -44,10 +45,14 @@ def components(batt_x, pivot_x):
     c = {
         "camera (O4)": (box(CAMERA, af.WALL + CAMERA[0] / 2 + 0.5, 0, 0), "#2d3436"),
         "battery 3S 300": (box(PACK, batt_x, 0, floor_z + PACK[2] / 2), "#e84393"),
-        "XT30": (box(XT30, batt_x + PACK[0] / 2 + XT30[0] / 2 + 1, 0, floor_z + 4), "#fdcb6e"),
+        "XT30": ((box(XT30, batt_x + PACK[0] / 2 + XT30[0] / 2 + 1, 0, floor_z + 4) if CUSTOM else
+                  box(XT30, batt_x + 16, 0, floor_z + PACK[2] + XT30[2] / 2 + 0.3)), "#fdcb6e"),
         "GPS M100 Mini": (box(GPS, (af.NOSE_END + af.BATT_END) / 2, 0, (af.ID / 2 - 9 ** 2 / af.ID) - 1.0 - GPS[2] / 2), "#00b894"),
         **({"FC + FOC ESC": (box((FC[0], FC[1], af.PCB_T), fc_x, 0, 0).union(box((FC[0] - 2, FC[1] - 8, FC[2]), fc_x, 0, 0.5)), "#0984e3")}
            if CUSTOM else
+           {"FC Matek H743-MINI V3": (box(af.MINI_FC, fc_x - 3, 0, -0.8 - 3 - 0.8).union(box((34, 24, 3.5), fc_x - 3, 0, -0.8 - 3 - 1.6 - 1.75)), "#0984e3"),
+            "moteus-c1": (box(af.MOTEUS, af.MOTEUS_X, 0, -af.MOTEUS[2] / 2 - 4.5 + 0.8 + 2.5 + af.MOTEUS[2] / 2), "#1e3799")}
+           if MOTEUS else
            {"FC Matek F405-miniTE": (box(af.MINI_FC, fc_x - 3, 0, -0.8 - 3 - 0.8).union(box((26, 24, 3.5), fc_x - 3, 0, -0.8 - 3 - 1.6 - 1.75)), "#0984e3"),
             "ESC 30 A": (box(af.ESC_BOX, af.EXT_END + 42, 0, -af.ID / 2 + 4 + af.ESC_BOX[2] / 2), "#1e3799"),
             "ruddervator servo L": (box(af.RUD_SERVO, af.RUD_X, -7.5, -af.ID / 2 + 6 + 0.8 + af.RUD_SERVO[2] / 2), "#2d3436"),
@@ -57,14 +62,19 @@ def components(batt_x, pivot_x):
         "servo L (KST X06)": (box(SERVO, pivot_x - 25, -2, sz), "#2d3436"),
         "servo R (KST X06)": (box(SERVO, pivot_x + 25, -2, sz), "#2d3436"),
     }
-    if CUSTOM:
-        c["angle sensor"] = (cq.Workplane("YZ").workplane(offset=af.TAIL_END - af.MOUNT_T - SENSOR_T - 3)
-                             .circle(SENSOR_D / 2).extrude(SENSOR_T), "#00cec9")
+    if CUSTOM or MOTEUS:
+        c["angle sensor" if CUSTOM else "AS5047P encoder"] = (cq.Workplane("YZ").workplane(offset=af.TAIL_END - af.MOUNT_T - SENSOR_T - 3)
+                             .circle(SENSOR_D / 2 if CUSTOM else 8.0).extrude(SENSOR_T), "#00cec9")
     wires = {
         "battery lead": (rod((batt_x + PACK[0] / 2 + XT30[0] + 1, 0, floor_z + 4), (fc_x - 20, 0, -1.5), 4.0 if CUSTOM else 2.0), "#d63031"),
         **({"motor phases + sensor cable": (rod((fc_x + 20, 0, top - 2), (af.TAIL_END - af.MOUNT_T - SENSOR_T - 4, 0, top - 6), 5.0), "#e17055")}
            if CUSTOM else
-           {"ESC power riser": (rod((batt_x + PACK[0] / 2 + XT30[0] + 1, 9, floor_z + 4), (af.BATT_END - 4, 11, 12), 3.0), "#d63031"),
+           {"power riser": (rod((batt_x + 24, 0, floor_z + PACK[2] + 2.5), (af.BATT_END - 4, 11, 12), 3.0), "#d63031"),
+            "power to moteus (top run)": (rod((af.BATT_END - 4, 11, 12), (af.MOTEUS_X - 14, 11, 12), 3.0), "#d63031"),
+            "CAN + encoder SPI": (rod((fc_x + 12, -4, top - 1), (af.TAIL_END - af.MOUNT_T - SENSOR_T - 4, -4, 8), 1.8), "#fab1a0"),
+            "motor phases": (rod((af.MOTEUS_X + 18, 0, -2), (af.TAIL_END - af.MOUNT_T - 2, 0, -5), 3.0), "#e17055")}
+           if MOTEUS else
+           {"ESC power riser": (rod((batt_x + 24, 0, floor_z + PACK[2] + 2.5), (af.BATT_END - 4, 11, 12), 3.0), "#d63031"),
             "ESC power (top run)": (rod((af.BATT_END - 4, 11, 12), (af.EXT_END + 28, 11, 12), 3.0), "#d63031"),
             "ESC power drop": (rod((af.EXT_END + 28, 11, 12), (af.EXT_END + 31, 3, -15), 3.0), "#d63031"),
             "motor phases": (rod((af.EXT_END + 54, 0, -15), (af.TAIL_END - af.MOUNT_T - 2, 0, -5), 3.0), "#e17055"),
@@ -89,6 +99,10 @@ def structure(pivot_x):
     s["vtx_tray"] = af.vtx_tray()
     if CUSTOM:
         s["sensor_mount"] = af.sensor_mount()
+    elif MOTEUS:
+        s["sensor_mount"] = af.sensor_mount()
+        s["fc_plate"] = af.fc_plate()
+        s["moteus_tray"] = af.moteus_tray()
     else:
         s["fc_plate"] = af.fc_plate()
         s["tail_servo_tray"] = af.tail_servo_tray()
