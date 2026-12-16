@@ -40,6 +40,11 @@ TAIL_CLA, ETA_T = 3.0, 0.9
 CF_BODY, CF_WING = 0.009, 0.0085   # wing/tail: smooth 8-9% airfoil foam cores at Re 50-90k (was 0.012 for flat Depron)
 CD_EXTRA_AREA = 0.0008    # camera face, antennas, stopped prop, root hubs (guess)
 ETA_PROP_CRUISE, ETA_DRIVE, USABLE, MANEUVER = 0.55, 0.80, 0.75, 1.3
+# Electronics (Nando 2026-12-16 23:02): off-the-shelf by default, his custom FOC board kept as an option.
+#  "offshelf": Matek F405-miniTE (28x28, 5 g, 20x20 mount) on an adapter plate in the rails + 30 A AM32/BLHeli ESC.
+#              A plain ESC can't do swashplateless cyclic, so pitch/yaw come from ruddervators on the V-tail (2 micro servos).
+#  "custom":   Nando's 40x40 STM32F405 FC + FOC ESC in the rails; cyclic gives pitch/yaw under power, V-tail fixed.
+ELECTRONICS = "offshelf"
 PACK_MAH, PACK_G = 300, 26.0   # 3S 300 mAh (recommended cut to stay under 250 g; 450 mAh pack is ~38 g)
 PACK_WH = 11.1 * PACK_MAH / 1000
 
@@ -134,18 +139,23 @@ def parts(c: Config, x_ac, batt_x):
         ("Nose (CAD, LW-PLA)", *cadp("nose"), "est", ""),
         (f"Battery 3S {PACK_MAH} mAh LiPo + leads", PACK_G, batt_x, "est", "slides to trim CG"),
         ("Battery bay + hatch (CAD, LW-PLA)", cadp("battery_bay")[0] + cadp("hatch_cover")[0], 118, "est", ""),
-        ("FC + FOC ESC board 40x40", 12.0, 180, "guess", "weigh Nando's board"),
+        *(([("FC Matek F405-miniTE (28x28, 5 g) on adapter plate (CAD)", 5.0 + 0.4 + cadp("fc_plate")[0], (BATT_END + ELEC_END) / 2, "spec", "plate slides in the FC rails"),
+            ("ESC 30 A AM32/BLHeli_S single, with leads", 7.0, EXT_END + 42, "est", "on the tail floor, short motor leads"),
+            ("Ruddervator servos x2 (EMAX ES9251 II, 4 g) + pushrods + tail tray (CAD)", 2 * 4.0 + 1.0 + cadp("tail_servo_tray")[0], EXT_END + 18, "spec", "in the tail section, pitch/yaw")])
+          if ELECTRONICS == "offshelf" else
+          [("FC + FOC ESC board 40x40", 12.0, (BATT_END + ELEC_END) / 2, "guess", "weigh Nando's board")]),
         ("RadioMaster RP1 V2 ELRS receiver + 65 mm T antenna", 2.2, 170, "spec", "under the FC, antenna along the floor"),
         ("HGLRC M100 Mini GPS (M10), for return-to-launch", 2.6, 122, "spec", "under the hatch cover, sky up"),
         ("Electronics bay (CAD, LW-PLA)", *cadp("electronics_bay"), "est", "rails for FC + O4 tray, RX cradle, antenna clips"),
-        ("O4 tray + angle sensor mount (CAD)", cadp("vtx_tray")[0] + cadp("sensor_mount")[0], 260, "est", ""),
+        ("O4 tray (CAD)", cadp("vtx_tray")[0], (BATT_END + ELEC_END) / 2, "est", ""),
         ("Wing section (CAD, LW-PLA)", cadp("wing_section")[0], x_saddle, "est", "20 mm disc holes, moves with the wing"),
         ("Spacer rings 10+10+20 mm (CAD, LW-PLA)", cadp("spacer_10")[0] + cadp("spacer_20")[0],
          ((x_saddle - SADDLE_RANGE[0]) * (ELEC_END + (x_saddle - SADDLE_RANGE[0]) / 2) + (SADDLE_RANGE[1] - x_saddle) * (x_saddle + 40 + (SADDLE_RANGE[1] - x_saddle) / 2)) / SPACER_TOTAL, "est", "front/back split sets the wing x"),
         ("Tail + plug-in socket (CAD, LW-PLA)", *cadp("tail"), "est", ""),
         ("Motor plate, 1.5 mm CF", 2.0, TAIL_END - 1, "est", ""),
         ("Wiring, connectors, screws", 12.0, 200, "guess", ""),
-        ("Motor angle sensor board", 2.0, TAIL_END - 8, "guess", ""),
+        *([("Motor angle sensor board + mount (CAD)", 2.0 + cadp("sensor_mount")[0], TAIL_END - 12, "guess", "custom FOC only")]
+          if ELECTRONICS == "custom" else []),
         ("Motor 2205 class (e.g. 2205 2300-2600 KV)", 28.0, TAIL_END + 5, "est", "Nando 22:46: back to the smaller motor"),
         ("Prop 5in, rigid hinged swashplateless hub", 6.0, PROP_X, "guess", ""),
         ("Pivot frame (CAD) + 4 brass bushings", cadp("pivot_frame")[0] + 1.2, x_saddle, "est", "glued in the wing section"),
@@ -290,7 +300,7 @@ def main():
         p = D * v / (ETA_PROP_CRUISE * ETA_DRIVE) * MANEUVER
         return f"~{PACK_WH*USABLE/p*60:.0f} min ({p:.0f} W avg)"
     row(f"Flight time, 3S {PACK_MAH} (guess-heavy)", ftime)
-    row("Pitch trim with the motor off", lambda c, g, r: "V-tail trim tabs" if c.tail == "vtail"
+    row("Pitch trim with the motor off", lambda c, g, r: ("V-tail ruddervators" if ELECTRONICS == "offshelf" else "V-tail trim tabs") if c.tail == "vtail"
         else "reflex airfoil only (tailless plank)")
     w_("")
 

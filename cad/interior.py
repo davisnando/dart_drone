@@ -22,6 +22,7 @@ XT30 = (16.0, 10.0, 5.5)            # XT30 pair + lead bend
 GPS = (15.0, 15.0, 5.2)             # HGLRC M100 Mini (M10), glued under the hatch cover, sky up
 RX = (13.0, 11.0, 3.0)              # RadioMaster RP1 V2 (ELRS 2.4 GHz), under the FC
 FC = (40.0, 40.0, 6.0)              # Nando's STM32F405 FC + FOC ESC, 1.6 mm board + parts, on the rails at z = 0
+CUSTOM = af.ELECTRONICS == "custom"
 SENSOR_D, SENSOR_T = 20.0, 3.0      # Nando's motor angle sensor board, behind the motor face [guess]
 SERVO = (af.SERVO_L, af.SERVO_H, af.SERVO_W)   # KST X06 V6: 20 x 7 x 16.6 case, on its side, shaft along y
 
@@ -45,17 +46,29 @@ def components(batt_x, pivot_x):
         "battery 3S 300": (box(PACK, batt_x, 0, floor_z + PACK[2] / 2), "#e84393"),
         "XT30": (box(XT30, batt_x + PACK[0] / 2 + XT30[0] / 2 + 1, 0, floor_z + 4), "#fdcb6e"),
         "GPS M100 Mini": (box(GPS, (af.NOSE_END + af.BATT_END) / 2, 0, (af.ID / 2 - 9 ** 2 / af.ID) - 1.0 - GPS[2] / 2), "#00b894"),
-        "FC + FOC ESC": (box((FC[0], FC[1], af.PCB_T), fc_x, 0, 0).union(box((FC[0] - 2, FC[1] - 8, FC[2]), fc_x, 0, 0.5)), "#0984e3"),
+        **({"FC + FOC ESC": (box((FC[0], FC[1], af.PCB_T), fc_x, 0, 0).union(box((FC[0] - 2, FC[1] - 8, FC[2]), fc_x, 0, 0.5)), "#0984e3")}
+           if CUSTOM else
+           {"FC Matek F405-miniTE": (box(af.MINI_FC, fc_x - 3, 0, -0.8 - 3 - 0.8).union(box((26, 24, 3.5), fc_x - 3, 0, -0.8 - 3 - 1.6 - 1.75)), "#0984e3"),
+            "ESC 30 A": (box(af.ESC_BOX, af.EXT_END + 42, 0, -af.ID / 2 + 4 + af.ESC_BOX[2] / 2), "#1e3799"),
+            "ruddervator servo L": (box(af.RUD_SERVO, af.RUD_X, -7.5, -af.ID / 2 + 6 + 0.8 + af.RUD_SERVO[2] / 2), "#2d3436"),
+            "ruddervator servo R": (box(af.RUD_SERVO, af.RUD_X, 7.5, -af.ID / 2 + 6 + 0.8 + af.RUD_SERVO[2] / 2), "#2d3436")}),
         "O4 transmission module": (box(VTX, fc_x, 0, af.TRAY_Z + af.TRAY_T / 2 + VTX[2] / 2), "#636e72"),
-        "ELRS RP1 V2": (box(RX, fc_x + 8, 0, -af.ID / 2 + 16 - RX[2] / 2), "#6c5ce7"),
+        "ELRS RP1 V2": ((box(RX, fc_x + 8, 0, -af.ID / 2 + 16 - RX[2] / 2) if CUSTOM else box(RX, fc_x + 6, 0, 0.8 + RX[2] / 2 + 0.2)), "#6c5ce7"),
         "servo L (KST X06)": (box(SERVO, pivot_x - 25, -2, sz), "#2d3436"),
         "servo R (KST X06)": (box(SERVO, pivot_x + 25, -2, sz), "#2d3436"),
-        "angle sensor": (cq.Workplane("YZ").workplane(offset=af.TAIL_END - af.MOUNT_T - SENSOR_T - 3)
-                         .circle(SENSOR_D / 2).extrude(SENSOR_T), "#00cec9"),
     }
+    if CUSTOM:
+        c["angle sensor"] = (cq.Workplane("YZ").workplane(offset=af.TAIL_END - af.MOUNT_T - SENSOR_T - 3)
+                             .circle(SENSOR_D / 2).extrude(SENSOR_T), "#00cec9")
     wires = {
-        "battery lead": (rod((batt_x + PACK[0] / 2 + XT30[0] + 1, 0, floor_z + 4), (fc_x - 20, 0, -1.5), 4.0), "#d63031"),
-        "motor phases + sensor cable": (rod((fc_x + 20, 0, top - 2), (af.TAIL_END - af.MOUNT_T - SENSOR_T - 4, 0, top - 6), 5.0), "#e17055"),
+        "battery lead": (rod((batt_x + PACK[0] / 2 + XT30[0] + 1, 0, floor_z + 4), (fc_x - 20, 0, -1.5), 4.0 if CUSTOM else 2.0), "#d63031"),
+        **({"motor phases + sensor cable": (rod((fc_x + 20, 0, top - 2), (af.TAIL_END - af.MOUNT_T - SENSOR_T - 4, 0, top - 6), 5.0), "#e17055")}
+           if CUSTOM else
+           {"ESC power riser": (rod((batt_x + PACK[0] / 2 + XT30[0] + 1, 9, floor_z + 4), (af.BATT_END - 4, 11, 12), 3.0), "#d63031"),
+            "ESC power (top run)": (rod((af.BATT_END - 4, 11, 12), (af.EXT_END + 28, 11, 12), 3.0), "#d63031"),
+            "ESC power drop": (rod((af.EXT_END + 28, 11, 12), (af.EXT_END + 31, 3, -15), 3.0), "#d63031"),
+            "motor phases": (rod((af.EXT_END + 54, 0, -15), (af.TAIL_END - af.MOUNT_T - 2, 0, -5), 3.0), "#e17055"),
+            "ESC signal + ruddervator leads": (rod((fc_x + 12, 0, top - 1), (af.RUD_X + 6, 0, top - 4), 2.0), "#fab1a0")}),
         "camera cable": (rod((af.WALL + CAMERA[0] + 1, 0, 6), (fc_x - 15, 0, 13), 2.0), "#b2bec3"),
         "GPS lead": (rod((af.BATT_END - 20, 0, 15.5), (fc_x - 15, 0, 9), 1.5), "#00b894"),
         "servo leads": (rod((pivot_x - 25, 0, top + 1), (fc_x + 18, 0, top + 1), 2.5), "#fab1a0"),
@@ -74,7 +87,11 @@ def structure(pivot_x):
     s["wing_section"] = af.wing_section().translate((pivot_x - nom, 0, 0))
     s["pivot_frame"] = af.pivot_frame().translate((pivot_x - nom, 0, 0))
     s["vtx_tray"] = af.vtx_tray()
-    s["sensor_mount"] = af.sensor_mount()
+    if CUSTOM:
+        s["sensor_mount"] = af.sensor_mount()
+    else:
+        s["fc_plate"] = af.fc_plate()
+        s["tail_servo_tray"] = af.tail_servo_tray()
     for sg in (1, -1):
         d = af.pivot_disc().translate((pivot_x, af.OD / 2, 0))
         s[f"disc{sg}"] = d if sg > 0 else d.mirror("XZ")

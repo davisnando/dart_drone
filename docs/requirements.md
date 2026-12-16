@@ -40,7 +40,12 @@ v2 is a conventional small camera plane.
   (100/75 chord, 4.2 dm²), body 370 mm, V-tail 2 x 110 mm (62/45 chord). ~209 g, stall ~8.5 m/s: this is the floor;
   smaller raises stall past what a hand launch and the failsafe glide handle. Fin-only setup B (stall ~9.4 m/s) is
   below the floor at this size: fly setup A.
-- Swashplateless pusher (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
+- **Off-the-shelf electronics by default** (Nando 2026-12-16 23:02: the custom board costs too much to make; keep it
+  as an option): Matek F405-miniTE + 30 A ESC. A plain ESC can't make swashplateless cyclic, so the V-tail gets
+  ruddervators (30% chord, 2 servos in the tail): pitch/yaw from the V-tail, roll from the wing halves. The custom FOC
+  board stays a drop-in option (`ELECTRONICS = "custom"`): fixed V-tail, cyclic for pitch/yaw. Fin-only setup B needs
+  the custom board (no pitch control otherwise).
+- Swashplateless pusher (custom option) (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
 - Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 300 mAh pack and airfoil wings: ~230 g (V-tail) / ~228 g (fin only), ~12 min. The 250 g limit stays hard: if weighed

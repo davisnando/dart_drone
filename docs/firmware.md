@@ -32,3 +32,9 @@ See `docs/failsafe.md`: circle, RTL, then motor-off glide-down. No instant motor
 
 ## Bench mode
 Motor and servos disabled unless a bench flag is set from the GCS.
+
+## Off-the-shelf default (Matek F405-miniTE, plain ESC)
+Stock ArduPlane, no custom code. Outputs: wing half L and R as `SERVOn_FUNCTION` 4 (aileron) each, reversed as needed,
+so they move opposite for roll; V-tail as 79/80 (VTail left/right) for pitch and yaw; motor as 70 (throttle).
+Collective lift from both wing halves is not used for pitch (the pivot sits at the CG). Failsafe settings unchanged
+(see `docs/failsafe.md`); in the glide-down the ESC just stops the motor (no parked-prop control without FOC).

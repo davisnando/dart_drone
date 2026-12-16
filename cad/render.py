@@ -44,7 +44,8 @@ def wing_panel(sgn):
 
 def _tail_core(cr, ct, span, dihedral, sgn):
     c0 = cr + (ct - cr) * af.TAIL_FAIR_L / span
-    core = af.tail_core(c0, ct, span - af.TAIL_FAIR_L).translate((0, af.TAIL_FAIR_L, 0))
+    hinge = af.RUD_HINGE if af.ELECTRONICS == "offshelf" else None
+    core = af.tail_core(c0, ct, span - af.TAIL_FAIR_L, hinge).translate((0, af.TAIL_FAIR_L, 0))
     return af._tail_place(core, dihedral, sgn)
 
 

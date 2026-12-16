@@ -23,7 +23,11 @@ for sg, tag in ((1, "R"), (-1, "L")):
     add(f"shaft_{tag}", m(cq.Workplane("XZ").circle(2.0).extrude(-14).translate((XS, af.OD / 2 - 2, 0))), "#1b1b1b", "mech", rough=0.3, metal=0.2)
 add("pivot_frame", af.pivot_frame().translate((XS - NOM, 0, 0)), "#3fa34d", "mech")
 add("vtx_tray", af.vtx_tray(), "#3fa34d", "mount")
-add("sensor_mount", af.sensor_mount(), "#3fa34d", "mount")
+if af.ELECTRONICS == "custom":
+    add("sensor_mount", af.sensor_mount(), "#3fa34d", "mount")
+else:
+    add("fc_plate", af.fc_plate(), "#3fa34d", "mount")
+    add("tail_servo_tray", af.tail_servo_tray(), "#3fa34d", "mount")
 add("vtail_mount", af.vtail_mount(), "#ff8c1a", "tail")
 add("vtail_R", R.vtail_panel(1), "#ffad55", "tail", rough=0.7)
 add("vtail_L", R.vtail_panel(-1), "#ffad55", "tail", rough=0.7)

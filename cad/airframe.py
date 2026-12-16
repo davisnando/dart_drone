@@ -68,6 +68,16 @@ SERVO_L, SERVO_W, SERVO_H = 20.0, 7.0, 20.0    # KST X06 V6 [spec]: 20 x 7 x 16.
 # battery: 3S 450 mAh LiPo pack ~ 58 x 30 x 15 mm [est], strapped to a floor
 PACK_L, PACK_W, PACK_H = 50.0, 31.0, 17.0   # bay sized for a 4S 450 too
 
+# Electronics (Nando 2026-12-16 23:02), keep in step with sizing/budget.py ELECTRONICS:
+#  "offshelf": Matek F405-miniTE (28x28, 20x20 mount) hanging under an adapter plate in the FC rails, RX on top of
+#              the plate, 30 A ESC + 2 ruddervator servos in the tail section, V-tail with hinged ruddervators.
+#  "custom":   Nando's 40x40 FC + FOC ESC directly in the rails, RX cradle on the floor, angle sensor, fixed V-tail.
+ELECTRONICS = "offshelf"
+MINI_FC = (28.0, 28.0, 1.6)
+ESC_BOX = (24.0, 13.0, 5.0)
+RUD_SERVO = (18.0, 7.9, 16.8)     # EMAX ES9251 II [spec], upright, shaft up
+RUD_X = EXT_END + 16.0
+RUD_HINGE = 0.30                  # ruddervator chord fraction
 # board: 40x40 FC/ESC, 1.6 mm PCB, mounted lengthwise on the centre plane
 PCB_W, PCB_T = 40.0, 1.6
 TRAY_Z, TRAY_T = 4.8, 1.2   # O4 tray slot above the FC (module bottom at TRAY_Z + TRAY_T/2)
@@ -167,10 +177,11 @@ def electronics_bay():
         b = b.union(rail)
     # receiver cradle under the FC: post from the floor with a 13.4 x 11.4 pocket, RX held by a dab of glue
     rx_x = xm + 8
-    post = cq.Workplane("XY").box(16, 14, 16).translate((rx_x, 0, -ID / 2 + 8)).intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
-    post = post.cut(cq.Workplane("XY").box(13.4, 11.4, 3.5).translate((rx_x, 0, -ID / 2 + 16 - 1.5)))
-    post = post.cut(cq.Workplane("XY").box(4, 20, 12).translate((rx_x, 0, -ID / 2 + 6)))     # lighten
-    b = b.union(post)
+    post = None if ELECTRONICS != "custom" else cq.Workplane("XY").box(16, 14, 16).translate((rx_x, 0, -ID / 2 + 8)).intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
+    if post is not None:
+        post = post.cut(cq.Workplane("XY").box(13.4, 11.4, 3.5).translate((rx_x, 0, -ID / 2 + 16 - 1.5)))
+        post = post.cut(cq.Workplane("XY").box(4, 20, 12).translate((rx_x, 0, -ID / 2 + 6)))     # lighten
+        b = b.union(post)
     # ELRS antenna clips along the floor (2 hooks), zip-tie bar at the rear for the motor/servo bundle
     for x in (BATT_END + COUPLER_L + 4, ELEC_END - COUPLER_L - 4):
         hook = cq.Workplane("XY").box(3, 6, 4).translate((x, 9, -ID / 2 + 2.5)).intersect(tube(BATT_END, ELEC_END, ID + 0.5, 0.01))
@@ -223,6 +234,9 @@ def tail():
         t = t.union(boss).cut(cq.Workplane("XY").circle(M2_TAP / 2).extrude(OD).translate((x, 0, 0)))
     # O4 antenna exit: 3.2 mm hole through a boss on top, ahead of the tail plug-in; antenna glued in a
     # short heat-shrink sleeve so it can flex on landing
+    if ELECTRONICS == "offshelf":
+        for y in (-7.5, 7.5):
+            t = t.cut(cq.Workplane("XY").box(4, 2.5, 10).translate((RUD_X + 6, y, ID / 2)))   # ruddervator pushrods
     xa = ANT_X
     t = t.union(cq.Workplane("XY").circle(3.5).extrude(4).translate((xa, 0, ID / 2 - 3.5)).intersect(tube(EXT_END, TAIL_END, OD, 0.01)))
     t = t.cut(cq.Workplane("XY").circle(1.6).extrude(OD).translate((xa, 0, 0)))
@@ -394,9 +408,16 @@ TAIL_FAIR_L = 10.0
 TAIL_T_ROOT = 0.13
 
 
-def tail_core(chord_root, chord_tip, length):
-    """Foam core of a V-tail panel or the fin (NACA 0008), TE at x = 0 (straight TE), root at y = 0."""
-    return _loft([_section("T", chord_root, 0, frac=1.0), _section("T", chord_tip, length, frac=1.0)])
+def tail_core(chord_root, chord_tip, length, hinge=None):
+    """Foam core of a V-tail panel or the fin (NACA 0008), TE at x = 0 (straight TE), root at y = 0.
+    hinge: chord fraction of a ruddervator, cut free with a 1 mm gap (tape hinge on top)."""
+    core = _loft([_section("T", chord_root, 0, frac=1.0), _section("T", chord_tip, length, frac=1.0)])
+    if hinge:
+        a, b = -hinge * chord_root, -hinge * chord_tip
+        gap = cq.Workplane("XY").polyline([(a - 0.5, -1), (a + 0.5, -1), (b + 0.5, length + 1), (b - 0.5, length + 1)]).close() \
+            .extrude(20).translate((0, 0, -10))
+        core = core.cut(gap)
+    return core
 
 
 def _tail_place(shape, dihedral, sgn):
@@ -429,6 +450,9 @@ def vtail_mount():
     f = _tail_fairing(VT_ROOT_C, VT_TIP_C, VT_SPAN)
     for sgn in (1, -1):
         m = m.union(_tail_place(f, VT_DIHEDRAL, sgn))
+    if ELECTRONICS == "offshelf":
+        for y in (-7.5, 7.5):
+            m = m.cut(cq.Workplane("XY").box(4, 2.5, 40).translate((RUD_X + 6, y, OD / 2)))
     return m.cut(cq.Workplane("YZ").circle(OD / 2 + 0.1).extrude(400))
 
 
@@ -504,6 +528,34 @@ def vtx_tray():
     return t
 
 
+def fc_plate():
+    """Off-the-shelf FC adapter: 1.6 mm plate that slides in the lower rail slots like Nando's 40x40 board.
+    The 28x28 Matek F405-miniTE hangs under it on 4 M2 x 3 mm nylon standoffs (20x20); the RX sits on top,
+    under the O4 tray. Cable notches front and rear."""
+    xm = (BATT_END + ELEC_END) / 2
+    L = ELEC_END - BATT_END - 2 * COUPLER_L
+    p = cq.Workplane("XY").box(L, PCB_W - 0.2, PCB_T).translate((xm, 0, 0))
+    p = p.cut(cq.Workplane("XY").box(L - 10, 18, 3).translate((xm, 0, 0)).cut(
+        cq.Workplane("XY").box(14, 12, 3).translate((xm + 6, 0, 0))))           # lighten, keep an RX pad
+    for dx in (-10, 10):
+        for dy in (-10, 10):
+            p = p.cut(cq.Workplane("XY").circle(1.1).extrude(4).translate((xm - 3 + dx, dy, -2)))
+    return p
+
+
+def tail_servo_tray():
+    """Off-the-shelf only: glued in the tail section; two ruddervator servos upright side by side, pushrods up
+    through two holes under the tail plug-in to horns on the ruddervators; ESC taped to the floor behind."""
+    x = RUD_X
+    zf = -ID / 2 + 6
+    t = cq.Workplane("XY").box(RUD_SERVO[0] + 4, 30, 1.6).translate((x, 0, zf))
+    for y in (-7.5, 7.5):
+        c = cq.Workplane("XY").box(RUD_SERVO[0] + 3, RUD_SERVO[1] + 2.4, 8).translate((x, y, zf + 4))
+        c = c.cut(cq.Workplane("XY").box(RUD_SERVO[0] + 0.3, RUD_SERVO[1] + 0.3, 9).translate((x, y, zf + 4.8)))
+        t = t.union(c)
+    return t.intersect(tube(EXT_END, TAIL_END, ID - 0.3, 0.01))
+
+
 def sensor_mount():
     """Angle sensor board mount: ring glued inside the tail cone just ahead of the motor plate, two M2 standoffs
     on a 16 mm pattern [guess: set from Nando's sensor board]. Magnet on the motor shaft end faces the sensor."""
@@ -529,6 +581,8 @@ PARTS = {
     "tail": (tail, LWPLA, 1),                     # glue a 1.5 mm CF motor plate on the face
     "pivot_frame": (pivot_frame, PLA_SMALL, 1),
     "vtx_tray": (vtx_tray, PLA_SMALL, 1),
+    "fc_plate": (fc_plate, PLA_SMALL, 1),               # off-the-shelf FC only
+    "tail_servo_tray": (tail_servo_tray, PLA_SMALL, 1), # off-the-shelf only
     "sensor_mount": (sensor_mount, PLA_SMALL, 1),
     "wing_root_hub": (wing_root_hub, PLA, 2),           # thin shell + screw towers; CG in the part's own frame
     "wing_root_hub_reflex": (lambda: wing_root_hub("B"), PLA, 2),   # V-tail off (B) wing
@@ -541,7 +595,8 @@ PARTS = {
     "fin_mount": (fin_mount, LWPLA, 1),
     "guard": (guard, PLA, 1),                     # bench only, not flown
 }
-NOT_FLOWN_TOGETHER = {"guard", "fin_mount", "wing_root_hub_reflex"}
+NOT_FLOWN_TOGETHER = {"guard", "fin_mount", "wing_root_hub_reflex"} | (
+    {"sensor_mount"} if ELECTRONICS == "offshelf" else {"fc_plate", "tail_servo_tray"})
 NOT_PRINTED = {"wing_core", "wing_core_reflex", "vtail_core", "fin_core"}
 
 
