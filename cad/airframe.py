@@ -33,7 +33,8 @@ SPACERS = (10.0, 10.0)   # spacer rings: put them in front of or behind the wing
 WING_SEC_L = 80.0
 EXT_END = ELEC_END + sum(SPACERS) + WING_SEC_L   # = 250, tail section starts here (short 310 mm body, Nando 00:08)
 WING_SEC_X0 = ELEC_END + 20.0  # nominal: 20 mm of spacers in front -> pivot at x = 240
-TAIL_END = 310.0     # tail: plug-in tail socket, motor mount face
+CONE_L = 20.0       # tail cone to the motor bell, starts right behind the tail roots
+TAIL_END = 320.0     # tail: plug-in tail socket, motor mount face
 # Mid-wing (Nando 2026-12-16): the wing halves bolt to a 20 mm round disc in each body side, flush with
 # the body (Nando's rocket-fin photo). Each disc is the end of a short pivot shaft in a frame inside the
 # wing section; two servos sit one behind the other and drive the discs through horns and pushrods.
@@ -50,9 +51,9 @@ WING_TRAVEL = 12   # deg each way the wing half turns (servo travel, incl. trim)
 
 # plug-in tail: a curved base that screws onto the top of the tail section, carrying either
 # the V-tail (two slots at 35 deg) or a single vertical fin (V-tail off)
-PLUG_X0, PLUG_L = 255.0, 55.0
-VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 62.0, 45.0, 110.0, 35.0
-FIN_ROOT_C, FIN_TIP_C, FIN_H = 62.0, 40.0, 75.0
+PLUG_X0, PLUG_L = 252.0, 48.0   # V-tail/fin root ends at the cone start, on the full-OD body (Nando 08:37)
+VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 48.0, 38.0, 137.0, 35.0
+FIN_ROOT_C, FIN_TIP_C, FIN_H = 48.0, 34.0, 90.0
 FOAM_SLOT = 3.4
 PLUG_SCREW_X = (PLUG_X0 + 15, PLUG_X0 + PLUG_L - 25)
 ANT_X = EXT_END + 8.0   # O4 antenna exit on top of the tail section
@@ -99,7 +100,7 @@ MOUNT_T = 3.0
 PROP_D = 127.0
 GUARD_D = PROP_D + 12.0
 GUARD_RING_W, GUARD_RING_T = 6.0, 1.6
-PROP_X = 328.0
+PROP_X = 338.0
 
 PLA = 1.24   # g/cm3
 LWPLA = 0.75 # g/cm3, LW-PLA foamed at ~230 C [est]
@@ -204,12 +205,12 @@ def tail():
     # tail tapers to the motor: full OD to ~30 mm at the motor face
     L = TAIL_END - EXT_END
     prof = (cq.Workplane("XY").moveTo(EXT_END, 0).lineTo(EXT_END, OD / 2)
-            .lineTo(TAIL_END - 26, OD / 2)
+            .lineTo(TAIL_END - CONE_L, OD / 2)
             .lineTo(TAIL_END, MOTOR_BELL_D / 2)
             .lineTo(TAIL_END, 0).close())
     outer = prof.revolve(360, (0, 0, 0), (1, 0, 0))
     inner = (cq.Workplane("XY").moveTo(EXT_END - 1, 0).lineTo(EXT_END - 1, ID / 2)
-             .lineTo(TAIL_END - 26, ID / 2)
+             .lineTo(TAIL_END - CONE_L, ID / 2)
              .lineTo(TAIL_END - MOUNT_T, MOTOR_BELL_D / 2 - WALL - 1)
              .lineTo(TAIL_END - MOUNT_T, 0).close().revolve(360, (0, 0, 0), (1, 0, 0)))
     t = outer.cut(inner)

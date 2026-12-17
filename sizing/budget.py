@@ -22,8 +22,8 @@ MASS_LIMIT = 250     # g, EASA open A1 sub-250 g (hard limit)
 # ---------------------------------------------------------------- body (mm, x from nose tip)
 BODY_OD = 46.0
 R = BODY_OD / 2
-NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 50, 100, 150, 250, 310   # EXT_END = start of the tail section
-PROP_X = 328
+NOSE_END, BATT_END, ELEC_END, EXT_END, TAIL_END = 50, 100, 150, 250, 320   # EXT_END = start of the tail section
+PROP_X = 338
 SADDLE_L = 80.0   # wing section length
 SPACER_TOTAL = 20.0
 SADDLE_RANGE = (ELEC_END + 40.0, ELEC_END + 60.0)  # wing pivot x: 0-40 mm of spacer rings in front of the wing section
@@ -32,8 +32,8 @@ BATT_RANGE = (45, BATT_END - 25)  # pack centre: from reaching into the nose to 
 BATT_DEFAULT = (NOSE_END + BATT_END) / 2                # pack centred in its bay
 
 # tail plug-ins (both sit on the same socket on top of the tail section)
-VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 255.0, 62.0, 45.0, 110.0, 35.0
-FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 255.0, 62.0, 40.0, 75.0
+VT_ROOT_LE, VT_ROOT_C, VT_TIP_C, VT_SPAN, VT_DIHEDRAL = 252.0, 48.0, 38.0, 137.0, 35.0
+FIN_ROOT_LE, FIN_ROOT_C, FIN_TIP_C, FIN_H = 252.0, 48.0, 34.0, 90.0
 TAIL_CLA, ETA_T = 3.0, 0.9
 
 # drag, propulsion

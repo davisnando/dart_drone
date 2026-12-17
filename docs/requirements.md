@@ -44,6 +44,9 @@ v2 is a conventional small camera plane.
   2 x 10 mm spacers, wing section 80, tail 60), prop at 328, span stays 480 mm (a 30 cm span would stall ~13 m/s).
   ESC moved on top of the ruddervator servos; V-tail kept, V_h 0.18. ~222 g, stall 8.8 m/s, ~17 min est on 3S 450.
   Wing pivot x 190-210 (only 20 mm adjustment left).
+- **Tail on the body** (Nando 2026-12-17 08:37, V-tail ends floated by the motor): tail section 70 mm, body 320 mm,
+  20 mm cone; V-tail roots 48 mm chord end where the cone starts (2 x 137 mm, 48/38 chord, same area), fin 48/34 x 90;
+  prop at 338, ~38 mm behind the tail. ~222 g, static margin back on target (8%).
 - **Off-the-shelf electronics by default** (Nando 2026-12-16 23:02: the custom board costs too much to make; keep it
   as an option): Matek F405-miniTE + 30 A ESC. A plain ESC can't make swashplateless cyclic, so the V-tail gets
   ruddervators (30% chord, 2 servos in the tail): pitch/yaw from the V-tail, roll from the wing halves. The custom FOC
@@ -54,7 +57,7 @@ v2 is a conventional small camera plane.
 - Swashplateless pusher (custom option) (5", rigid hinged hub, not folding) for thrust plus pitch/yaw under power.
 
 ## Motor
-- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 450 mAh pack (Nando 00:03, Dec 17) and off-the-shelf electronics: ~222 g (V-tail) / ~220 g (fin only), ~17 min (est), with the 310 mm body. The 250 g limit stays hard: if weighed
+- Motor: was the 3505 (Nando 19:09); changed to a 2205 class at 22:46. With a 3S 450 mAh pack (Nando 00:03, Dec 17) and off-the-shelf electronics: ~222 g (V-tail) / ~220 g (fin only), ~17 min (est), with the 320 mm body. The 250 g limit stays hard: if weighed
   parts come in heavy, cut mass elsewhere; the limit is not relaxed.
 
 ## Rules
